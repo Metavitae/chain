@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#C8001A">
+<title>El Diablito — Tu Número. Para Siempre.</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Special+Elite&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Anton&display=swap');
+
+  :root {
+    --rojo: #C8001A;
+    --negro: #0A0A0A;
+    --amarillo: #F5C518;
+    --crema: #EDE0C4;
+    --gris: #2A2A2A;
+    --tinta: #1A1008;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--crema);
+    color: var(--negro);
+    font-family: 'Special Elite', serif;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  /* MASTHEAD */
+  header {
+    background: var(--rojo);
+    padding: 8px 0 4px;
+    border-bottom: 6px solid var(--negro);
+  }
+
+  .masthead-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 12px 4px;
+    border-bottom: 2px solid var(--amarillo);
+    margin-bottom: 4px;
+  }
+
+  .masthead-top span {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    color: var(--amarillo);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .masthead-title {
+    text-align: center;
+    padding: 6px 12px;
+  }
+
+  /* ANTON = slab condensed display — Alarma energy, NOT cursive */
+  .masthead-title h1 {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(32px, 11vw, 64px);
+    color: var(--amarillo);
+    line-height: 0.92;
+    text-shadow: 3px 3px 0 var(--negro);
+    letter-spacing: -1px;
+    text-transform: uppercase;
+    white-space: normal;
+    word-break: normal;
+    overflow: hidden;
+    padding: 0 8px;
+  }
+
+  .masthead-title .diablo-sub {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    color: var(--crema);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* BREAKING BANNER */
+
+
+  .breaking-tag {
+    background: var(--rojo);
+    color: white;
+    font-family: 'Anton', sans-serif;
+    font-size: 14px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 2px solid var(--negro);
+    position: relative;
+    z-index: 2;
+    box-shadow: 3px 0 8px rgba(0,0,0,0.4);
+  }
+
+  .breaking {
+    background: var(--amarillo);
+    border-top: 3px solid var(--negro);
+    border-bottom: 3px solid var(--negro);
+    padding: 6px 0 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .breaking-text {
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--negro);
+    text-transform: uppercase;
+    white-space: nowrap;
+    animation: marquee 18s linear infinite;
+    padding-left: 16px;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(100vw); }
+    to { transform: translateX(-100%); }
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    overflow: hidden;
+    border-bottom: 5px solid var(--negro);
+    background-color: #3a2a20;
+    background-image: url('hero.jpg');
+    background-size: cover;
+    background-position: center 30%;
+    filter: contrast(1.2) saturate(0.75) brightness(0.85);
+  }
+
+  .hero > img { display: none; }
+
+  .hero-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.88));
+    padding: 50px 12px 14px;
+  }
+
+  .hero-hed {
+    font-family: 'Anton', sans-serif;
+    font-size: 40px;
+    color: white;
+    line-height: 0.92;
+    text-shadow: 2px 2px 0 var(--rojo);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .hero-deck {
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    color: var(--amarillo);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .hero-stamp {
+    position: absolute;
+    top: 14px; right: 14px;
+    width: 82px; height: 82px;
+    background: var(--rojo);
+    border: 4px solid var(--amarillo);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(12deg);
+    box-shadow: 3px 3px 0 var(--negro);
+  }
+
+  .stamp-price {
+    font-family: 'Anton', sans-serif;
+    font-size: 28px;
+    color: var(--amarillo);
+    line-height: 1;
+  }
+
+  .stamp-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 10px;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: center;
+  }
+
+  /* NEWSPAPER COLUMNS */
+  .newspaper {
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    border-bottom: 4px double var(--negro);
+  }
+
+  .col-full { grid-column: 1 / -1; }
+
+  .section-rule {
+    border: none;
+    border-top: 3px solid var(--negro);
+    margin: 8px 0 6px;
+  }
+
+  .section-label {
+    font-family: 'Anton', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--rojo);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .article-hed {
+    font-family: 'Anton', sans-serif;
+    font-size: 20px;
+    line-height: 1.0;
+    color: var(--negro);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+
+  .article-body {
+    font-family: 'Special Elite', serif;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--tinta);
+  }
+
+  /* PHOTO CARDS */
+  .photo-card {
+    border: 3px solid var(--negro);
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .photo-card img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    display: block;
+    filter: contrast(1.2) saturate(0.7) sepia(0.1);
+    background-color: #5a4030;
+  }
+
+  .photo-card-caption {
+    background: var(--negro);
+    color: var(--crema);
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    padding: 5px 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* FEATURE STRIP */
+  .feature-strip {
+    background: var(--rojo);
+    border-top: 4px solid var(--negro);
+    border-bottom: 4px solid var(--negro);
+    padding: 14px 12px;
+  }
+
+  .feature-strip h2 {
+    font-family: 'Anton', sans-serif;
+    font-size: 30px;
+    color: var(--amarillo);
+    text-shadow: 2px 2px 0 var(--negro);
+    line-height: 0.95;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .feature-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+
+  .feature-list li {
+    font-family: 'Oswald', sans-serif;
+    font-size: 15px;
+    color: white;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .feature-list li::before {
+    content: '▶';
+    color: var(--amarillo);
+    flex-shrink: 0;
+    font-size: 10px;
+    margin-top: 2px;
+  }
+
+  /* PRECIOS / CLASIFICADOS */
+  .clasificados {
+    padding: 12px;
+    background: var(--crema);
+    border-bottom: 4px double var(--negro);
+  }
+
+  .clasificados-header {
+    font-family: 'Anton', sans-serif;
+    font-size: 26px;
+    text-align: center;
+    color: var(--negro);
+    border-top: 3px solid var(--negro);
+    border-bottom: 3px solid var(--negro);
+    padding: 4px 0;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .precio-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .precio-card {
+    border: 3px solid var(--negro);
+    padding: 10px 8px;
+    background: white;
+    position: relative;
+  }
+
+  .precio-card.destacado {
+    background: var(--amarillo);
+    border-color: var(--rojo);
+    border-width: 4px;
+  }
+
+  .precio-card.destacado::before {
+    content: attr(data-popular);
+    position: absolute;
+    top: -10px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--rojo);
+    color: white;
+    font-family: 'Oswald', sans-serif;
+    font-size: 7px;
+    padding: 2px 6px;
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+
+  .precio-nombre {
+    font-family: 'Anton', sans-serif;
+    font-size: 15px;
+    color: var(--negro);
+    margin-bottom: 2px;
+    text-transform: uppercase;
+  }
+
+  .precio-monto {
+    font-family: 'Anton', sans-serif;
+    font-size: 36px;
+    color: var(--rojo);
+    line-height: 1;
+  }
+
+  .precio-monto span { font-family: 'Oswald', sans-serif; font-size: 14px; color: var(--negro); }
+
+  .precio-desc {
+    font-family: 'Special Elite', serif;
+    font-size: 11px;
+    color: var(--gris);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* TESTIMONIOS */
+  .testimonios {
+    padding: 12px;
+    background: var(--negro);
+    border-bottom: 4px solid var(--rojo);
+  }
+
+  .test-header {
+    font-family: 'Anton', sans-serif;
+    font-size: 20px;
+    color: var(--amarillo);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .testimonio {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+
+  .test-foto {
+    width: 58px; height: 58px;
+    border: 3px solid var(--rojo);
+    flex-shrink: 0;
+    overflow: hidden;
+    object-fit: cover;
+    object-position: center top;
+    filter: contrast(1.25) saturate(0.65) sepia(0.2);
+  }
+
+  .test-texto { flex: 1; }
+
+  .test-quote {
+    font-family: 'Libre Baskerville', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--crema);
+    line-height: 1.5;
+    margin-bottom: 4px;
+  }
+
+  .test-nombre {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    color: var(--amarillo);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* CTA */
+  .cta-section {
+    padding: 16px 12px;
+    background: var(--amarillo);
+    border-top: 5px solid var(--negro);
+    border-bottom: 5px solid var(--negro);
+    text-align: center;
+  }
+
+  .cta-hed {
+    font-family: 'Anton', sans-serif;
+    font-size: 36px;
+    color: var(--negro);
+    line-height: 0.92;
+    text-shadow: 2px 2px 0 var(--rojo);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .cta-body {
+    font-family: 'Special Elite', serif;
+    font-size: 14px;
+    color: var(--tinta);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  /* ED BUTTONS — stamp energy, offset shadow, street poster raw */
+  .btn-principal {
+    display: block;
+    width: 100%;
+    background: var(--rojo);
+    color: var(--amarillo);
+    font-family: 'Anton', sans-serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+    padding: 16px 14px;
+    border: 5px solid var(--negro);
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 6px 6px 0 var(--negro);
+    transition: transform 0.1s, box-shadow 0.1s;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    text-align: center;
+    position: relative;
+  }
+
+  .btn-principal::before {
+    content: '★ ';
+    color: var(--amarillo);
+  }
+
+  .btn-principal::after {
+    content: ' ★';
+    color: var(--amarillo);
+  }
+
+  .btn-principal:active {
+    transform: translate(3px, 3px);
+    box-shadow: 3px 3px 0 var(--negro);
+  }
+
+  .btn-secundario {
+    display: block;
+    width: 100%;
+    background: var(--amarillo);
+    color: var(--negro);
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 12px 14px;
+    border: 4px solid var(--negro);
+    cursor: pointer;
+    text-decoration: none;
+    text-transform: uppercase;
+    text-align: center;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--crema);
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-top: 6px solid var(--rojo);
+    padding: 20px 16px 32px;
+    position: relative;
+  }
+
+  .modal-masthead {
+    font-family: 'Anton', sans-serif;
+    font-size: 26px;
+    color: var(--rojo);
+    text-shadow: 2px 2px 0 var(--negro);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .modal-sub {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    color: var(--gris);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid var(--negro);
+    padding-bottom: 10px;
+  }
+
+  .form-field { margin-bottom: 12px; }
+
+  .form-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    color: var(--negro);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: white;
+    border: 3px solid var(--negro);
+    padding: 10px 12px;
+    font-family: 'Special Elite', serif;
+    font-size: 14px;
+    color: var(--negro);
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  .form-input:focus { border-color: var(--rojo); }
+
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: var(--negro);
+    color: var(--crema);
+    border: none;
+    font-family: 'Anton', sans-serif;
+    font-size: 16px;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+
+  .success-msg {
+    display: none;
+    background: var(--rojo);
+    color: white;
+    font-family: 'Anton', sans-serif;
+    font-size: 18px;
+    text-align: center;
+    padding: 14px;
+    border: 3px solid var(--negro);
+    margin-top: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+
+  /* CONTRAST STRIP */
+  .contraste {
+    border-top: 4px solid var(--negro);
+    border-bottom: 4px solid var(--negro);
+  }
+
+  .contraste-header {
+    background: var(--negro);
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .contraste-header h2 {
+    font-family: 'Anton', sans-serif;
+    font-size: 18px;
+    color: var(--amarillo);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .contraste-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .contraste-col {
+    padding: 16px 14px;
+  }
+
+  .contraste-col.malo {
+    background: #f5f0e8;
+    border-right: 3px solid var(--negro);
+  }
+
+  .contraste-col.bueno {
+    background: var(--amarillo);
+  }
+
+  .contraste-col-title {
+    font-family: 'Anton', sans-serif;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--negro);
+  }
+
+  .contraste-col.malo .contraste-col-title { color: var(--rojo); }
+  .contraste-col.bueno .contraste-col-title { color: var(--negro); }
+
+  .contraste-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    font-family: 'Special Elite', serif;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .contraste-col.malo .contraste-item { color: var(--gris); }
+  .contraste-col.bueno .contraste-item { color: var(--negro); font-weight: 600; }
+
+  .contraste-icon { flex-shrink: 0; font-size: 13px; margin-top: 1px; }
+
+  footer {
+    background: var(--negro);
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .footer-title {
+    font-family: 'Anton', sans-serif;
+    font-size: 36px;
+    color: var(--rojo);
+    text-shadow: 2px 2px 0 var(--amarillo);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .footer-legal {
+    font-family: 'Special Elite', serif;
+    font-size: 9px;
+    color: #666;
+    line-height: 1.7;
+    margin-top: 8px;
+  }
+
+  .footer-legal a { color: var(--amarillo); text-decoration: none; }
+
+  /* LANG SELECTOR */
+  .lang-sel { display: flex; gap: 3px; align-items: center; }
+  .lang-sel button {
+    background: none;
+    color: rgba(245,197,24,0.45);
+    border: 2px solid rgba(245,197,24,0.2);
+    font-family: 'Oswald', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 3px 7px;
+    cursor: pointer;
+    text-transform: uppercase;
+    border-radius: 0;
+  }
+  .lang-sel button.on { background: var(--amarillo); color: var(--negro); border-color: var(--amarillo); }
+  .reconnect-nav { display: block; font-family: 'Oswald', sans-serif; font-size: 10px; color: rgba(237,224,196,.55); letter-spacing: 2px; text-transform: uppercase; text-decoration: none; text-align: right; padding: 4px 12px 5px; border-top: 1px solid rgba(237,224,196,.12); }
+  .reconnect-nav:hover { color: var(--amarillo); }
+  .reconnect-modal { display: block; margin-top: 14px; font-family: 'Oswald', sans-serif; font-size: 12px; color: var(--crema); letter-spacing: 2px; text-transform: uppercase; text-decoration: none; background: rgba(237,224,196,.08); border: 1px solid rgba(237,224,196,.2); padding: 8px 12px; text-align: center; }
+  .reconnect-modal:hover { background: rgba(237,224,196,.15); }
+
+  /* EARLY ACCESS COUNTDOWN BANNER */
+  .early-banner {
+    background: var(--crema);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    border-bottom: 3px solid var(--rojo);
+    flex-wrap: wrap;
+  }
+  .early-badge {
+    font-family: 'Oswald', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: var(--rojo);
+    color: var(--crema);
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+  .early-discount {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--rojo);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .early-timer {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .timer-unit { text-align: center; min-width: 38px; }
+  .timer-unit span {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--negro);
+    letter-spacing: 1px;
+    display: block;
+    line-height: 1;
+  }
+  .timer-unit small {
+    font-family: 'Oswald', sans-serif;
+    font-size: 7px;
+    color: rgba(10,10,10,0.45);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .timer-sep {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: rgba(10,10,10,0.4);
+    padding-bottom: 12px;
+    margin: 0 1px;
+  }
+  .early-cta {
+    background: var(--negro);
+    color: var(--amarillo);
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 9px 14px;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .early-cta:hover { background: var(--rojo); color: var(--crema); }
+  .early-subline {
+    width: 100%;
+    text-align: center;
+    font-family: 'Oswald', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(10,10,10,0.55);
+    margin-top: 2px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(10,10,10,0.12);
+  }
+  .ea-orig { font-size: 60%; text-decoration: line-through; opacity: .5; margin-left: 4px; font-weight: normal; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="masthead-top">
+    <span id="mh-city">Ciudad de México · 2026</span>
+    <span id="mh-issue">Número 001</span>
+    <span id="mh-price">$150 MXN · Pago único</span>
+    <div class="lang-sel" id="lang-sel">
+      <button id="lbtn-es" onclick="setLang('es')">ES</button>
+      <button id="lbtn-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+  <div class="masthead-title">
+    <h1>EL DIABLITO</h1>
+    <div class="diablo-sub" id="diablo-sub">Tu número de teléfono · Para siempre · Sin operadora</div>
+  </div>
+  <a href="reconnect.html" class="reconnect-nav" id="reconnect-link">YA TENGO MI NÚMERO → RECONECTAR MIS APPS</a>
+</header>
+
+<!-- EARLY ACCESS BANNER — hidden until EARLY_ACCESS_START is set in script config -->
+<div class="early-banner" id="earlyBanner" style="display:none">
+  <span class="early-badge" id="early-badge">PRECIO DE APERTURA</span>
+  <div class="early-discount" id="early-discount">$99 MXN — HOY</div>
+  <div class="early-timer">
+    <div class="timer-unit"><span id="cd-days">30</span><small id="cd-days-lbl">DÍAS</small></div>
+    <div class="timer-sep">:</div>
+    <div class="timer-unit"><span id="cd-hours">00</span><small id="cd-hrs-lbl">HRS</small></div>
+    <div class="timer-sep">:</div>
+    <div class="timer-unit"><span id="cd-mins">00</span><small id="cd-min-lbl">MIN</small></div>
+    <div class="timer-sep">:</div>
+    <div class="timer-unit"><span id="cd-secs">00</span><small id="cd-sec-lbl">SEG</small></div>
+  </div>
+  <button onclick="openModal()" class="early-cta" id="early-cta">AGARRALO ANTES QUE SUBA →</button>
+  <div class="early-subline" id="early-subline">Después de este contador: $150 MXN. Sin excepciones.</div>
+</div>
+
+<!-- BREAKING — sin Telmex, operadoras genéricas -->
+<div class="breaking">
+  <div class="breaking-tag" id="breaking-tag">ÚLTIMA HORA</div>
+  <div class="breaking-text" id="breaking-text">Ya no necesitas ninguna operadora · Un solo pago · Tu número nunca muere · Sin mensualidad · Sin SIM · Sin Telcel · Sin AT&T · Sin Movistar · Sin Bait · Donde haya internet, ahí está tu número &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+</div>
+
+<!-- HERO — foto calle CDMX alta calidad Unsplash -->
+<div class="hero">
+  <img
+    src="https://picsum.photos/id/1058/800/360"
+    alt="Calle de la Ciudad de México"
+    crossorigin="anonymous">
+  <div class="hero-overlay">
+    <div class="hero-hed" id="hero-hed">¡SE ACABÓ PAGAR CADA MES!</div>
+    <div class="hero-deck" id="hero-deck">Un número tuyo · para siempre · desde $150 pesos</div>
+  </div>
+  <div class="hero-stamp">
+    <div class="stamp-price" id="stamp-price">$150</div>
+    <div class="stamp-label" id="stamp-label">PAGO<br>ÚNICO</div>
+  </div>
+</div>
+
+<!-- NEWSPAPER -->
+<div class="newspaper">
+  <div class="col-full">
+    <div class="section-label" id="sec-label-1">La Historia</div>
+    <hr class="section-rule">
+  </div>
+
+  <div>
+    <div class="article-hed" id="art-hed-1">TU NÚMERO YA NO DEPENDE DE NADIE</div>
+    <div class="article-body" id="art-body-1">
+      Un número de teléfono real. Tuyo. Para siempre. Sin mensualidad. Sin contrato. Sin operadora que te corte si no pagas.
+    </div>
+    <div class="photo-card">
+      <div style="width:100%;height:120px;background:url('card1.jpg') center/cover;filter:contrast(1.2) saturate(0.7) sepia(0.1);"></div>
+      <div class="photo-card-caption" id="cap-1">Tu número · En tu mano · Para siempre</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="article-hed" id="art-hed-2">SIN SIM. SIN CONTRATO. SIN ROLLO.</div>
+    <div class="article-body" id="art-body-2">
+      Descarga la app. Activa tu número. Listo. WhatsApp, bancos, Uber, Rappi — todo funciona. Una vez. Gratis después.
+    </div>
+    <div class="photo-card">
+      <div style="width:100%;height:120px;background:url('https://picsum.photos/id/157/400/120') center/cover;filter:contrast(1.2) saturate(0.7) sepia(0.1);"></div>
+      <div class="photo-card-caption" id="cap-2">Disponible donde tú estás</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURE STRIP -->
+<div class="feature-strip">
+  <h2 id="feat-h2">LO QUE INCLUYE TU NÚMERO</h2>
+  <ul class="feature-list" id="feat-list">
+    <li>Número real que nunca vence — un solo pago</li>
+    <li>Funciona con cualquier internet — WiFi, datos, lo que tengas</li>
+    <li>WhatsApp, bancos, Uber, Rappi — reconexión automática</li>
+    <li>Funciona en tu cel, tablet, lo que sea</li>
+    <li>Sin Telcel, sin AT&T, sin Movistar, sin nadie</li>
+    <li>Sub-líneas para tu familia — cada quien su número</li>
+  </ul>
+</div>
+
+<!-- CLASIFICADOS -->
+<div class="clasificados">
+  <div class="clasificados-header" id="clasi-header">— CLASIFICADOS / PRECIOS —</div>
+  <div class="precio-grid">
+    <div class="precio-card destacado" data-popular="★ LO MÁS PEDIDO">
+      <div class="precio-nombre" id="plan-nombre-digital">Digital</div>
+      <div class="precio-monto" id="plan-monto-digital">$150<span> MXN</span></div>
+      <div class="precio-desc" id="plan-desc-digital">App + número nuevo · 1 dispositivo · Para siempre</div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIOS -->
+<div class="testimonios">
+  <div class="test-header" id="test-header">— LO QUE DICE LA GENTE —</div>
+
+  <div class="testimonio">
+    <div class="test-foto" style="background:url('https://picsum.photos/id/1062/200/200') center/cover;"></div>
+    <div class="test-texto">
+      <div class="test-quote" id="test-q1">"Me cortaron el Telcel porque no pagué y perdí mi número de 10 años. Con El Diablito eso ya no me pasa. Pagué una vez y ya."</div>
+      <div class="test-nombre" id="test-n1">— Don Memo, Tepito · Usuario desde 2026</div>
+    </div>
+  </div>
+
+  <div class="testimonio">
+    <div class="test-foto" style="background:url('https://picsum.photos/id/1005/200/200') center/cover;"></div>
+    <div class="test-texto">
+      <div class="test-quote" id="test-q2">"Mis hijos me pusieron El Diablito. Ahora todos me llaman al mismo número aunque estén en otro país."</div>
+      <div class="test-nombre" id="test-n2">— Doña Caro, Iztapalapa · Usuaria desde 2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-hed" id="cta-hed">¿YA TE APUNTAS?</div>
+  <div class="cta-body" id="cta-body">Reserva tu número hoy. Paga una vez. Tuyo para siempre.</div>
+  <a href="#" class="btn-principal" id="cta-btn1" onclick="abrirModal(event)">QUIERO MI NÚMERO AHORITA</a>
+  <a href="tel:+16203830333" class="btn-secundario" id="cta-btn2">📞 Llámanos: +1 620 383 0333</a>
+</div>
+
+<!-- CONTRASTE -->
+<div class="contraste">
+  <div class="contraste-header">
+    <h2 id="con-header">— ¿CON QUIÉN ESTÁS? —</h2>
+  </div>
+  <div class="contraste-grid">
+    <div class="contraste-col malo" id="con-malo">
+      <div class="contraste-col-title" id="con-malo-title">Con tu operadora</div>
+      <div class="contraste-item"><span class="contraste-icon">✗</span><span>Te cobran cada mes aunque no uses el teléfono</span></div>
+      <div class="contraste-item"><span class="contraste-icon">✗</span><span>Te cortan si no pagas — y pierdes tu número</span></div>
+      <div class="contraste-item"><span class="contraste-icon">✗</span><span>Te piden contrato, INE, comprobante de domicilio</span></div>
+      <div class="contraste-item"><span class="contraste-icon">✗</span><span>Necesitas SIM — si la pierdes, a empezar de nuevo</span></div>
+      <div class="contraste-item"><span class="contraste-icon">✗</span><span>Suben el precio cuando se les antoja</span></div>
+    </div>
+    <div class="contraste-col bueno" id="con-bueno">
+      <div class="contraste-col-title" id="con-bueno-title">Con El Diablito</div>
+      <div class="contraste-item"><span class="contraste-icon">✓</span><span>Pagas una vez. Ya. Nunca más.</span></div>
+      <div class="contraste-item"><span class="contraste-icon">✓</span><span>Tu número es tuyo aunque no tengas un peso</span></div>
+      <div class="contraste-item"><span class="contraste-icon">✓</span><span>Sin papeles. Sin contratos. Sin rollo.</span></div>
+      <div class="contraste-item"><span class="contraste-icon">✓</span><span>Sin SIM. Donde haya internet, ahí estás.</span></div>
+      <div class="contraste-item"><span class="contraste-icon">✓</span><span>El precio nunca cambia. Nunca.</span></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-title">EL DIABLITO</div>
+  <div id="footer-tagline" style="font-family:'Oswald',sans-serif;font-size:10px;color:#888;letter-spacing:3px;text-transform:uppercase">Tu número · Para siempre</div>
+  <div class="footer-legal" id="footer-legal">
+    © 2026 · Todos los derechos reservados<br>
+    <a href="#">Aviso de Privacidad</a> · <a href="#">Términos de Uso</a><br>
+    WhatsApp® es marca registrada de Meta Platforms, Inc. Uber® es marca registrada de Uber Technologies, Inc. Rappi® es marca registrada de Rappi S.A.S. Telcel®, AT&T®, Movistar® y Bait® son marcas registradas de sus respectivos dueños. El Diablito no tiene afiliación con ninguna de estas empresas.
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="cerrarSiOverlay(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="cerrarModal()">✕ CERRAR</button>
+    <div class="modal-masthead" id="modal-title">RESERVA TU NÚMERO</div>
+    <div class="modal-sub" id="modal-sub">Un solo pago · Gratis para siempre después</div>
+    <form id="reserva-form" action="https://formspree.io/f/mnjkzoad" method="POST" onsubmit="enviarForm(event)">
+      <div class="form-field">
+        <label class="form-label" id="lbl-nombre">Tu nombre</label>
+        <input class="form-input" id="inp-nombre" type="text" name="nombre" placeholder="¿Cómo te llaman?" required>
+      </div>
+      <div class="form-field">
+        <label class="form-label" id="lbl-contacto">Tu WhatsApp o email</label>
+        <input class="form-input" id="inp-contacto" type="text" name="contacto" placeholder="Para avisarte cuando esté listo" required>
+      </div>
+      <div class="form-field">
+        <label class="form-label" id="lbl-plan">¿Qué plan te late?</label>
+        <select class="form-input" name="plan" id="plan-select">
+          <option value="digital">Digital — $150 MXN</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-principal" id="modal-btn" style="margin-top:8px">APÚNTAME · YA MERO</button>
+    </form>
+    <div class="success-msg" id="success-msg">¡TE APUNTAMOS! · NOS PONEMOS EN CONTACTO</div>
+    <a href="reconnect.html" class="reconnect-modal" id="reconnect-link-modal">YA SOY CLIENTE — RECONECTAR MIS APPS →</a>
+  </div>
+</div>
+
+<script>
+// ─── EARLY ACCESS CONFIG ──────────────────────────────────────────────────────
+// Set EARLY_ACCESS_START to a date string (e.g. '2026-07-15T00:00:00') to activate.
+// Leave as null to keep the banner hidden.
+const EARLY_ACCESS_START  = null;
+const EARLY_ACCESS_END    = '2026-07-29T23:59:59';
+const EARLY_ACCESS_PRICES = { MX: { digital: 99 } }; // MXN — 34% off PRICE_MXN
+const PRICE_MXN = 150; // v9 FINAL — change only here
+// ─────────────────────────────────────────────────────────────────────────────
+
+window.EA_ACTIVE = false; // tracks current state so setLang() can re-apply
+
+function applyEACopy(activeLang) {
+  const t = T[activeLang] || T.es;
+  const s = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const h = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+  // Banner
+  s('early-badge',    t.ea_badge);
+  s('early-discount', t.ea_discount);
+  s('early-cta',      t.ea_cta);
+  s('early-subline',  t.ea_subline);
+  // Header price strip
+  s('mh-price', t.ea_mh_price);
+  // Hero
+  s('hero-hed',   t.ea_hero_hed);
+  s('hero-deck',  t.ea_hero_deck);
+  s('stamp-price', t.ea_stamp);
+  // Breaking ticker
+  s('breaking-tag',  t.ea_breaking_tag);
+  s('breaking-text', t.ea_breaking_text);
+  // Clasificados header
+  s('clasi-header', t.ea_clasi_header);
+  // Digital plan card — price + desc
+  const destCard = document.querySelector('.precio-card.destacado');
+  if (destCard) {
+    const monto = destCard.querySelector('.precio-monto');
+    if (monto) monto.innerHTML = t.ea_plan_price + `<span> MXN</span><span class="ea-orig">$${PRICE_MXN} MXN</span>`;
+    const desc = destCard.querySelector('.precio-desc');
+    if (desc) desc.textContent = t.ea_plan_desc;
+  }
+  // Plan select in modal
+  const planSel = document.getElementById('plan-select');
+  if (planSel && planSel.options[0]) {
+    const nm = t.plan_names ? t.plan_names[0] : 'Digital';
+    planSel.options[0].text = nm + ' — ' + t.ea_plan_price + ' MXN';
+  }
+  // CTA section
+  s('cta-hed',  t.ea_cta_hed);
+  s('cta-body', t.ea_cta_body);
+  s('cta-btn1', t.ea_cta_btn1);
+  // Modal
+  s('modal-title', t.ea_modal_title);
+  s('modal-sub',   t.ea_modal_sub);
+}
+
+function applyExpiredCopy(activeLang) {
+  const t = T[activeLang] || T.es;
+  const s = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  s('early-badge',    t.ea_expired_badge);
+  s('early-discount', t.ea_expired_discount);
+  s('early-subline',  t.ea_expired_subline);
+  s('early-cta',      t.ea_expired_cta);
+}
+
+(function() {
+  const banner = document.getElementById('earlyBanner');
+  if (!banner || !EARLY_ACCESS_START) return;
+  const START = new Date(EARLY_ACCESS_START).getTime();
+  const END   = new Date(EARLY_ACCESS_END).getTime();
+  const pad   = n => String(n).padStart(2, '0');
+  const set   = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = pad(v); };
+
+  function tick() {
+    const now = Date.now();
+    if (now < START) { banner.style.display = 'none'; return; }
+    banner.style.display = 'flex';
+    if (now > END) {
+      // Expired — show closed state, stop ticking
+      ['cd-days','cd-hours','cd-mins','cd-secs'].forEach(id => set(id, '00'));
+      if (window.EA_ACTIVE) { window.EA_ACTIVE = false; applyExpiredCopy(window._edActiveLang || 'es'); }
+      return;
+    }
+    // Active window
+    if (!window.EA_ACTIVE) {
+      window.EA_ACTIVE = true;
+      applyEACopy(window._edActiveLang || 'es');
+    }
+    const diff = END - now;
+    set('cd-days',  Math.floor(diff / 86400000));
+    set('cd-hours', Math.floor((diff % 86400000) / 3600000));
+    set('cd-mins',  Math.floor((diff % 3600000) / 60000));
+    set('cd-secs',  Math.floor((diff % 60000) / 1000));
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+
+// ─── TRANSLATIONS ─────────────────────────────────────────────────────────────
+const T = {
+  es: {
+    mh_city: 'Ciudad de México · 2026', mh_issue: 'Número 001', mh_price: `$${PRICE_MXN} MXN · Pago único`,
+    diablo_sub: 'Tu número de teléfono · Para siempre · Sin operadora',
+    breaking_tag: 'ÚLTIMA HORA',
+    breaking_text: 'Ya no necesitas ninguna operadora · Un solo pago · Tu número nunca muere · Sin mensualidad · Sin SIM · Sin Telcel · Sin AT&T · Sin Movistar · Sin Bait · Donde haya internet, ahí está tu número      ',
+    hero_hed: '¡SE ACABÓ PAGAR CADA MES!',
+    hero_deck: `Un número tuyo · para siempre · desde $${PRICE_MXN} pesos`,
+    stamp_label: 'PAGO<br>ÚNICO',
+    sec_label_1: 'La Historia',
+    art_hed_1: 'TU NÚMERO YA NO DEPENDE DE NADIE',
+    art_body_1: 'Un número de teléfono real. Tuyo. Para siempre. Sin mensualidad. Sin contrato. Sin operadora que te corte si no pagas.',
+    cap_1: 'Tu número · En tu mano · Para siempre',
+    art_hed_2: 'SIN SIM. SIN CONTRATO. SIN ROLLO.',
+    art_body_2: 'Descarga la app. Activa tu número. Listo. WhatsApp, bancos, Uber, Rappi — todo funciona. Una vez. Gratis después.',
+    cap_2: 'Disponible donde tú estás',
+    feat_h2: 'LO QUE INCLUYE TU NÚMERO',
+    feat_items: ['Número real que nunca vence — un solo pago','Funciona con cualquier internet — WiFi, datos, lo que tengas','WhatsApp, bancos, Uber, Rappi — reconexión automática','Funciona en tu cel, tablet, lo que sea','Sin Telcel, sin AT&T, sin Movistar, sin nadie','Sub-líneas para tu familia — cada quien su número'],
+    clasi_header: '— CLASIFICADOS / PRECIOS —',
+    popular_label: '★ LO MÁS PEDIDO',
+    plan_names: ['Digital'],
+    plan_prices: [`$${PRICE_MXN}`],
+    plan_descs: ['App + número nuevo · 1 dispositivo · Para siempre'],
+    test_header: '— LO QUE DICE LA GENTE —',
+    test_q1: '"Me cortaron el Telcel porque no pagué y perdí mi número de 10 años. Con El Diablito eso ya no me pasa. Pagué una vez y ya."',
+    test_n1: '— Don Memo, Tepito · Usuario desde 2026',
+    test_q2: '"Mis hijos me pusieron El Diablito. Ahora todos me llaman al mismo número aunque estén en otro país."',
+    test_n2: '— Doña Caro, Iztapalapa · Usuaria desde 2026',
+    cta_hed: '¿YA TE APUNTAS?',
+    cta_body: 'Reserva tu número hoy. Paga una vez. Tuyo para siempre.',
+    cta_btn1: 'QUIERO MI NÚMERO AHORITA',
+    cta_btn2: '📞 Llámanos: +1 620 383 0333',
+    con_header: '— ¿CON QUIÉN ESTÁS? —',
+    con_malo_title: 'Con tu operadora',
+    con_malo_items: ['Te cobran cada mes aunque no uses el teléfono','Te cortan si no pagas — y pierdes tu número','Te piden contrato, INE, comprobante de domicilio','Necesitas SIM — si la pierdes, a empezar de nuevo','Suben el precio cuando se les antoja'],
+    con_bueno_title: 'Con El Diablito',
+    con_bueno_items: ['Pagas una vez. Ya. Nunca más.','Tu número es tuyo aunque no tengas un peso','Sin papeles. Sin contratos. Sin rollo.','Sin SIM. Donde haya internet, ahí estás.','El precio nunca cambia. Nunca.'],
+    footer_tagline: 'Tu número · Para siempre',
+    footer_legal: '© 2026 · Todos los derechos reservados<br><a href="#">Aviso de Privacidad</a> · <a href="#">Términos de Uso</a><br>WhatsApp® es marca registrada de Meta Platforms, Inc. Uber® es marca registrada de Uber Technologies, Inc. Rappi® es marca registrada de Rappi S.A.S. Telcel®, AT&T®, Movistar® y Bait® son marcas registradas de sus respectivos dueños. El Diablito no tiene afiliación con ninguna de estas empresas.',
+    modal_title: 'RESERVA TU NÚMERO', modal_sub: 'Un solo pago · Gratis para siempre después',
+    lbl_nombre: 'Tu nombre', ph_nombre: '¿Cómo te llaman?',
+    lbl_contacto: 'Tu WhatsApp o email', ph_contacto: 'Para avisarte cuando esté listo',
+    lbl_plan: '¿Qué plan te late?', modal_btn: 'APÚNTAME · YA MERO',
+    success_msg: '¡TE APUNTAMOS! · NOS PONEMOS EN CONTACTO',
+    reconnect_link: 'YA TENGO MI NÚMERO → RECONECTAR MIS APPS',
+    reconnect_modal: 'YA SOY CLIENTE — RECONECTAR MIS APPS →',
+    // ── EARLY ACCESS OVERRIDES (applied when countdown is active) ──────────
+    ea_badge: 'PRECIO DE APERTURA',
+    ea_discount: '$99 MXN — HOY',
+    ea_cta: 'AGARRALO ANTES QUE SUBA →',
+    ea_subline: `Después de este contador: $${PRICE_MXN} MXN. Sin excepciones.`,
+    ea_mh_price: '$99 MXN · PRECIO DE APERTURA',
+    ea_hero_hed: '$99. UN PAGO. TU NÚMERO PARA SIEMPRE.',
+    ea_hero_deck: `Precio de apertura. Válido mientras corre el reloj. Después sube a $${PRICE_MXN} MXN y ya.`,
+    ea_stamp: '$99',
+    ea_breaking_tag: 'PRECIO DE APERTURA',
+    ea_breaking_text: `PRECIO DE APERTURA ACTIVO · $99 MXN PAGO ÚNICO · SUBE A $${PRICE_MXN} CUANDO ACABE EL RELOJ · SIN MENSUALIDAD NUNCA · SIN TELCEL · SIN AT&T · SIN BAIT · UN SOLO PAGO · PARA SIEMPRE ·      `,
+    ea_clasi_header: '— PRECIO DE APERTURA / EARLY ACCESS —',
+    ea_plan_price: '$99',
+    ea_plan_desc: 'App + número nuevo · 1 dispositivo · Para siempre · PRECIO DE APERTURA',
+    ea_cta_hed: '¿YA LO AGARRASTE?',
+    ea_cta_body: 'El precio de apertura es solo por tiempo limitado. Un pago. Tu número para siempre.',
+    ea_cta_btn1: 'QUIERO MIS $99 AHORITA',
+    ea_modal_title: 'AGARRA TU NÚMERO A $99',
+    ea_modal_sub: 'Precio de apertura. Una vez. Ya.',
+    // ── EXPIRY STATE ──────────────────────────────────────────────────────────
+    ea_expired_badge: 'OFERTA CERRADA',
+    ea_expired_discount: `$${PRICE_MXN} MXN · PRECIO NORMAL`,
+    ea_expired_subline: 'El precio de apertura ya expiró. Tu número sigue siendo tuyo para siempre.',
+    ea_expired_cta: 'QUIERO MI NÚMERO →',
+  },
+  en: {
+    mh_city: 'Mexico City · 2026', mh_issue: 'Issue 001', mh_price: `$${PRICE_MXN} MXN · One-time payment`,
+    diablo_sub: 'Your phone number · Forever · No carrier needed',
+    breaking_tag: 'BREAKING',
+    breaking_text: 'No carrier required · One payment · Your number never dies · No monthly fee · No SIM card · No Telcel · No AT&T · No Movistar · No Bait · Wherever there is internet, your number works      ',
+    hero_hed: 'NO MORE PAYING EVERY MONTH!',
+    hero_deck: `Your number · forever · from $${PRICE_MXN} pesos`,
+    stamp_label: 'ONE<br>PAYMENT',
+    sec_label_1: 'The Story',
+    art_hed_1: 'YOUR NUMBER NO LONGER DEPENDS ON ANYONE',
+    art_body_1: 'A real phone number. Yours. Forever. No monthly bill. No contract. No carrier that cuts you off the moment you stop paying.',
+    cap_1: 'Your number · In your hands · Forever',
+    art_hed_2: 'NO SIM. NO CONTRACT. NO HASSLE.',
+    art_body_2: 'Download the app. Activate your number. Done. WhatsApp, banking, Uber, Rappi — everything works. Pay once. Free forever after.',
+    cap_2: 'Available wherever you are',
+    feat_h2: "WHAT'S INCLUDED WITH YOUR NUMBER",
+    feat_items: ['A real number that never expires — one payment','Works on any internet — WiFi, mobile data, whatever you have','WhatsApp, banking, Uber, Rappi — automatic reconnection','Works on your phone, tablet, any device','No Telcel, no AT&T, no Movistar, no one','Family sub-lines — each member gets their own number'],
+    clasi_header: '— CLASSIFIEDS / PRICING —',
+    popular_label: '★ MOST POPULAR',
+    plan_names: ['Digital'],
+    plan_prices: [`$${PRICE_MXN}`],
+    plan_descs: ['App + new number · 1 device · Forever'],
+    test_header: '— WHAT PEOPLE ARE SAYING —',
+    test_q1: '"Telcel cut me off because I missed a payment and I lost my number of 10 years. With El Diablito that can\'t happen anymore. I paid once and that\'s it."',
+    test_n1: '— Don Memo, Tepito · User since 2026',
+    test_q2: '"My kids set me up with El Diablito. Now they all call me on the same number no matter what country they\'re in."',
+    test_n2: '— Doña Caro, Iztapalapa · User since 2026',
+    cta_hed: 'ARE YOU IN?',
+    cta_body: 'Reserve your number today. Pay once. Yours forever.',
+    cta_btn1: 'I WANT MY NUMBER NOW',
+    cta_btn2: '📞 Call us: +1 620 383 0333',
+    con_header: '— WHOSE SIDE ARE YOU ON? —',
+    con_malo_title: 'With your carrier',
+    con_malo_items: ['They charge you every month even when you barely use it','They cut you off if you miss a payment — and you lose your number','They demand contracts, ID, and proof of address','You need a SIM — lose it and you start from zero','They raise prices whenever they feel like it'],
+    con_bueno_title: 'With El Diablito',
+    con_bueno_items: ['Pay once. Done. Never again.','Your number is yours even if you\'re flat broke','No paperwork. No contracts. No hassle.','No SIM. Wherever there\'s internet, you\'re there.','The price never changes. Ever.'],
+    footer_tagline: 'Your number · Forever',
+    footer_legal: '© 2026 · All rights reserved<br><a href="#">Privacy Policy</a> · <a href="#">Terms of Use</a><br>WhatsApp® is a registered trademark of Meta Platforms, Inc. Uber® is a registered trademark of Uber Technologies, Inc. Rappi® is a registered trademark of Rappi S.A.S. Telcel®, AT&T®, Movistar® and Bait® are registered trademarks of their respective owners. El Diablito has no affiliation with any of these companies.',
+    modal_title: 'RESERVE YOUR NUMBER', modal_sub: 'One payment · Free forever after',
+    lbl_nombre: 'Your name', ph_nombre: 'What do people call you?',
+    lbl_contacto: 'Your WhatsApp or email', ph_contacto: "We'll let you know when it's ready",
+    lbl_plan: 'Which plan works for you?', modal_btn: 'SIGN ME UP · RIGHT NOW',
+    success_msg: "YOU'RE IN! · WE'LL BE IN TOUCH",
+    reconnect_link: 'I HAVE MY NUMBER → RECONNECT MY APPS',
+    reconnect_modal: 'ALREADY A CUSTOMER — RECONNECT MY APPS →',
+    // ── EARLY ACCESS OVERRIDES ─────────────────────────────────────────────
+    ea_badge: 'OPENING PRICE',
+    ea_discount: '$99 MXN — TODAY',
+    ea_cta: 'GET IT BEFORE IT GOES UP →',
+    ea_subline: `After this timer: $${PRICE_MXN} MXN. No exceptions.`,
+    ea_mh_price: '$99 MXN · OPENING PRICE',
+    ea_hero_hed: '$99. ONE PAYMENT. YOUR NUMBER. FOREVER.',
+    ea_hero_deck: `Opening price. Valid while the clock runs. After that it goes up to $${PRICE_MXN} MXN. Full stop.`,
+    ea_stamp: '$99',
+    ea_breaking_tag: 'OPENING PRICE',
+    ea_breaking_text: `OPENING PRICE ACTIVE · $99 MXN ONE-TIME · GOES TO $${PRICE_MXN} WHEN TIMER ENDS · NO MONTHLY FEE EVER · NO CARRIER · ONE PAYMENT · YOURS FOREVER ·      `,
+    ea_clasi_header: '— OPENING PRICE / EARLY ACCESS —',
+    ea_plan_price: '$99',
+    ea_plan_desc: 'App + new number · 1 device · Forever · OPENING PRICE',
+    ea_cta_hed: 'DID YOU GRAB IT?',
+    ea_cta_body: 'Opening price is time-limited. One payment. Your number forever.',
+    ea_cta_btn1: 'I WANT MY $99 NOW',
+    ea_modal_title: 'GET YOUR NUMBER FOR $99',
+    ea_modal_sub: 'Opening price. One time. Now.',
+    // ── EXPIRY STATE ──────────────────────────────────────────────────────────
+    ea_expired_badge: 'OFFER CLOSED',
+    ea_expired_discount: `$${PRICE_MXN} MXN · REGULAR PRICE`,
+    ea_expired_subline: 'Opening price expired. But your number is still yours forever.',
+    ea_expired_cta: 'GET MY NUMBER →',
+  }
+};
+
+// ─── LANG + RENDER ────────────────────────────────────────────────────────────
+function detectLang() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const nav = (navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase();
+    const tzIsES = /^America\/(Mexico|Bogota|Lima|Santiago|Argentina|Caracas|Guayaquil|Montevideo|Asuncion|La_Paz|Costa_Rica|El_Salvador|Guatemala|Managua|Panama|Tegucigalpa)|^Europe\/Madrid|^Atlantic\/Canary/.test(tz);
+    if (tzIsES || nav.startsWith('es')) return 'es';
+    return 'en';
+  } catch(e) { return 'en'; }
+}
+
+function setLang(lang) {
+  localStorage.setItem('ed_lang', lang);
+  const t = T[lang] || T.es;
+  const s = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const h = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+  document.documentElement.lang = lang;
+  s('mh-city', t.mh_city); s('mh-issue', t.mh_issue); s('mh-price', t.mh_price);
+  s('diablo-sub', t.diablo_sub);
+  s('breaking-tag', t.breaking_tag); s('breaking-text', t.breaking_text);
+  s('hero-hed', t.hero_hed); s('hero-deck', t.hero_deck);
+  h('stamp-label', t.stamp_label);
+  s('sec-label-1', t.sec_label_1);
+  s('art-hed-1', t.art_hed_1); s('art-body-1', t.art_body_1); s('cap-1', t.cap_1);
+  s('art-hed-2', t.art_hed_2); s('art-body-2', t.art_body_2); s('cap-2', t.cap_2);
+  s('feat-h2', t.feat_h2);
+  const featList = document.getElementById('feat-list');
+  if (featList) featList.innerHTML = t.feat_items.map(item => `<li>${item}</li>`).join('');
+  s('clasi-header', t.clasi_header);
+  s('plan-nombre-digital', t.plan_names[0]);
+  s('plan-desc-digital',   t.plan_descs[0]);
+  const destCard = document.querySelector('.precio-card.destacado');
+  if (destCard) destCard.dataset.popular = t.popular_label;
+  const planSelect = document.getElementById('plan-select');
+  if (planSelect) {
+    planSelect.innerHTML = `<option value="digital">${t.plan_names[0]} — ${t.plan_prices[0]} MXN</option>`;
+  }
+  s('test-header', t.test_header);
+  s('test-q1', t.test_q1); s('test-n1', t.test_n1);
+  s('test-q2', t.test_q2); s('test-n2', t.test_n2);
+  s('cta-hed', t.cta_hed); s('cta-body', t.cta_body);
+  s('cta-btn1', t.cta_btn1); s('cta-btn2', t.cta_btn2);
+  s('con-header', t.con_header);
+  s('con-malo-title', t.con_malo_title); s('con-bueno-title', t.con_bueno_title);
+  document.querySelectorAll('#con-malo .contraste-item span:last-child').forEach((el, i) => { if (t.con_malo_items[i]) el.textContent = t.con_malo_items[i]; });
+  document.querySelectorAll('#con-bueno .contraste-item span:last-child').forEach((el, i) => { if (t.con_bueno_items[i]) el.textContent = t.con_bueno_items[i]; });
+  s('footer-tagline', t.footer_tagline); h('footer-legal', t.footer_legal);
+  s('modal-title', t.modal_title); s('modal-sub', t.modal_sub);
+  window._edActiveLang = lang;
+  if (window.EA_ACTIVE) applyEACopy(lang);
+  s('lbl-nombre', t.lbl_nombre); s('lbl-contacto', t.lbl_contacto); s('lbl-plan', t.lbl_plan);
+  const iNombre = document.getElementById('inp-nombre'); if (iNombre) iNombre.placeholder = t.ph_nombre;
+  const iContacto = document.getElementById('inp-contacto'); if (iContacto) iContacto.placeholder = t.ph_contacto;
+  s('modal-btn', t.modal_btn);
+  s('success-msg', t.success_msg);
+  s('reconnect-link', t.reconnect_link);
+  s('reconnect-link-modal', t.reconnect_modal);
+  document.querySelectorAll('#lang-sel button').forEach(b => b.classList.remove('on'));
+  const btn = document.getElementById('lbtn-' + lang);
+  if (btn) btn.classList.add('on');
+}
+
+setLang(localStorage.getItem('ed_lang') || detectLang());
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+  function abrirModal(e) {
+    e.preventDefault();
+    document.getElementById('modal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function cerrarModal() {
+    document.getElementById('modal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  function cerrarSiOverlay(e) {
+    if (e.target === document.getElementById('modal')) cerrarModal();
+  }
+  function enviarForm(e) {
+    e.preventDefault();
+    const form = document.getElementById('reserva-form');
+    const btn = form.querySelector('button[type=submit]');
+    btn.textContent = 'ENVIANDO...';
+    btn.disabled = true;
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    }).then(() => {
+      form.style.display = 'none';
+      document.getElementById('success-msg').style.display = 'block';
+    }).catch(() => {
+      btn.textContent = '¡APÚNTAME!';
+      btn.disabled = false;
+    });
+  }
+</script>
+</body>
+</html>

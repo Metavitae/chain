@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1A1A2E">
+<title>Anchor — Reconnect your apps</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#1A1A2E;--sol:#F5D000;--verde:#2D6A4F;--blanco:#F8F8F4;
+  --gris:#4A4A5A;--linea:#E0E0D8;--ocean:#1565C0
+}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0}
+body{background:var(--blanco);font-family:'DM Sans',sans-serif;min-height:100vh;padding-bottom:56px}
+
+nav{background:var(--night)}
+.wave-rule{width:100%;line-height:0;overflow:hidden;background:var(--night)}
+.wave-rule svg{display:block;width:100%;height:8px}
+.nav-inner{max-width:520px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--sol);letter-spacing:-1px;text-decoration:none;display:flex;align-items:center;gap:7px}
+.anc-icon{display:block;color:var(--sol);flex-shrink:0}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-back{font-family:'DM Mono',monospace;font-size:11px;color:rgba(245,208,0,.6);text-decoration:none;border:1px solid rgba(245,208,0,.25);padding:5px 10px}
+.lang-pills{display:flex;gap:2px}
+.lang-pill{background:none;color:rgba(245,208,0,.4);border:1px solid rgba(245,208,0,.25);font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:2px;padding:4px 8px;cursor:pointer;text-transform:uppercase}
+.lang-pill.active{background:var(--sol);color:var(--night);border-color:var(--sol)}
+.lang-pill:not(.active):hover{background:rgba(245,208,0,.12)}
+
+.progress-wrap{background:#fff;border-bottom:2px solid var(--linea);padding:12px 16px}
+.progress-inner{max-width:520px;margin:0 auto}
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.prog-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--gris);letter-spacing:2px;text-transform:uppercase}
+.prog-count{font-family:'DM Mono',monospace;font-size:12px;color:var(--night);font-weight:500}
+.prog-track{background:var(--linea);height:4px}
+.prog-fill{background:var(--sol);height:100%;transition:width .4s}
+
+.number-banner{max-width:520px;margin:14px auto 0;border:2px solid var(--night);background:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.num-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--gris);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+.num-display{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;color:var(--night);letter-spacing:2px}
+.num-pending{font-family:'DM Mono',monospace;font-size:12px;color:#bbb;letter-spacing:1px}
+.btn-copy{background:var(--night);color:var(--sol);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;padding:6px 12px;border:2px solid var(--night);cursor:pointer;text-transform:uppercase;flex-shrink:0;align-self:center}
+.btn-copy.copied{background:var(--verde);border-color:var(--verde)}
+
+@keyframes ocean-drift{0%{transform:translateX(14px);opacity:0}100%{transform:translateX(0);opacity:1}}
+.app-list{max-width:520px;margin:0 auto;padding:0 16px}
+.active-wrap{margin-top:16px;animation:ocean-drift .35s ease-out}
+.active-card{border:2px solid var(--night);background:#fff;overflow:hidden}
+.active-hdr{background:var(--night);padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.active-hdr-name{font-family:'DM Mono',monospace;font-size:13px;color:var(--sol);letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.active-timer{font-family:'DM Mono',monospace;font-size:13px;color:rgba(245,208,0,.65);cursor:default}
+.active-body{padding:16px 14px}
+.hint-path{font-family:'DM Mono',monospace;font-size:11px;color:var(--gris);letter-spacing:.5px;background:rgba(245,208,0,.12);border-left:3px solid var(--sol);padding:8px 10px;margin-bottom:12px;line-height:1.7}
+.capture-note{font-family:'DM Mono',monospace;font-size:10px;color:var(--verde);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+
+/* equal-weight button row — spec §10 */
+.btn-row{display:flex;gap:8px;margin-bottom:0}
+.btn-row .btn-reconnect{flex:1;width:auto}
+.btn-reconnect{width:100%;background:var(--night);color:var(--sol);font-family:'DM Mono',monospace;font-size:12px;font-weight:500;letter-spacing:3px;text-transform:uppercase;padding:13px;border:2px solid var(--night);cursor:pointer}
+.btn-reconnect[disabled]{opacity:.38;cursor:default}
+.btn-skip{flex:1;background:none;color:var(--night);font-family:'DM Mono',monospace;font-size:12px;font-weight:500;letter-spacing:3px;text-transform:uppercase;padding:13px;border:2px solid var(--night);cursor:pointer}
+.btn-ios-confirm{width:100%;background:var(--ocean);color:#fff;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:12px;border:2px solid var(--ocean);cursor:pointer;margin-top:7px}
+.btn-resend{width:100%;background:none;color:var(--night);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:10px;border:2px solid var(--linea);cursor:pointer;margin-top:7px;display:none}
+
+.queue-section{margin-top:12px}
+.queue-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--gris);letter-spacing:3px;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--linea);margin-bottom:4px}
+.queue-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#fff;border:1px solid var(--linea);margin-bottom:3px}
+.queue-left{display:flex;align-items:center;gap:9px}
+.queue-icon{font-size:17px;line-height:1}
+.queue-name{font-size:14px;font-weight:600;color:var(--night)}
+.q-badge{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:2px 7px;border:1px solid}
+.q-badge.pend{color:var(--gris);border-color:var(--linea)}
+.q-badge.done{color:var(--verde);border-color:var(--verde)}
+.btn-revisit{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:4px 9px;border:1px solid var(--night);background:none;color:var(--night);cursor:pointer}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--verde);color:#fff;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;padding:9px 18px;border:2px solid var(--verde);opacity:0;transition:opacity .22s;pointer-events:none;text-transform:uppercase;z-index:200;white-space:nowrap}
+.toast.show{opacity:1}
+
+.complete{display:none;max-width:520px;margin:16px auto;background:var(--night);border:3px solid var(--sol);padding:32px 24px;text-align:center}
+.complete.show{display:block}
+.comp-icon{font-size:48px;display:block;margin-bottom:12px}
+.comp-hed{font-family:'DM Mono',monospace;font-size:26px;font-weight:500;color:var(--sol);letter-spacing:-1px;margin-bottom:8px}
+.comp-sub{font-size:14px;color:rgba(248,248,244,.7)}
+
+.px16{padding:0 16px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><svg class="anc-icon" width="14" height="16" viewBox="0 0 16 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="8" cy="4" r="2.5" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="6.5" x2="8" y2="16" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/><line x1="4.5" y1="7" x2="11.5" y2="7" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/><path d="M2 12 Q8 17 14 12" stroke="currentColor" stroke-width="1.5" fill="none"/><line x1="2" y1="12" x2="2" y2="14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/><line x1="14" y1="12" x2="14" y2="14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>Anchor</a>
+    <div class="nav-right">
+      <a href="index.html" class="nav-back" id="nav-back">← back</a>
+      <div class="lang-pills" id="lang-pills"></div>
+    </div>
+  </div>
+</nav>
+<div class="wave-rule"><svg viewBox="0 0 400 8" preserveAspectRatio="none" fill="none"><path d="M0 4 Q50 0 100 4 Q150 8 200 4 Q250 0 300 4 Q350 8 400 4" stroke="#F5D000" stroke-width="2"/></svg></div>
+
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="prog-row">
+      <span class="prog-label" id="prog-label">reconnection progress</span>
+      <span class="prog-count" id="prog-count">0 / 0</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="px16">
+  <div class="number-banner">
+    <div>
+      <div class="num-label" id="num-label">your anchor number</div>
+      <div id="num-display"></div>
+    </div>
+    <button class="btn-copy" id="btn-copy" onclick="copyNum()" style="display:none">copy</button>
+  </div>
+</div>
+
+<div class="app-list" id="app-list"></div>
+
+<div class="px16">
+  <div class="complete" id="complete-screen">
+    <span class="comp-icon">✦</span>
+    <div class="comp-hed" id="comp-hed">all done.</div>
+    <div class="comp-sub" id="comp-sub">All your apps are reconnected to Anchor.</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.BRAND = { prefix: 'an_', defaultLang: 'en', langs: ['en','es','pt'] };
+window.T = {
+  en:{
+    nav_back:'← back', prog_label:'reconnection progress',
+    prog_count:(n,t)=>`${n} / ${t} reconnected`,
+    num_label:'your anchor number', num_pending:'number pending activation',
+    btn_copy:'copy', btn_copied:'copied ✓',
+    lbl_next:'up next', lbl_done:'done', lbl_skipped:'skipped',
+    btn_start:n=>`reconnect ${n}`, btn_waiting:'opening app…',
+    btn_skip:'skip', btn_revisit:'revisit',
+    btn_ios:'confirm — code received', btn_resend:'resend code',
+    note_android:'capturing code automatically',
+    note_ios:'code will appear in your notification — confirm below',
+    timer:s=>`${s}s`,
+    toast:n=>`${n} reconnected ✓`,
+    comp_hed:'all done.', comp_sub:'All your apps are reconnected to Anchor.',
+    paths:{
+      whatsapp:'Settings → Account → Change Number → enter your new number',
+      telegram:'Settings → Privacy → Phone Number → Change Number',
+      signal:'Account Settings → Phone Number → Change Number',
+      bbva:'Profile → Contact Details → Phone → Edit',
+      banamex:'Menu → Settings → My profile → Mobile phone → Update',
+      santander:'Profile → My personal details → Mobile phone → Update',
+      banorte:'Menu → My profile → Change phone',
+      uber:'Account → Settings → Phone number → Add phone number',
+      rappi:'Profile → My account → Personal data → Phone → Change',
+      mercadopago:'Profile → Your details → Phone → Change number',
+    }
+  },
+  es:{
+    nav_back:'← volver', prog_label:'progreso de reconexión',
+    prog_count:(n,t)=>`${n} / ${t} reconectadas`,
+    num_label:'tu número anchor', num_pending:'número pendiente de activación',
+    btn_copy:'copiar', btn_copied:'copiado ✓',
+    lbl_next:'a continuación', lbl_done:'listas', lbl_skipped:'omitidas',
+    btn_start:n=>`reconectar ${n}`, btn_waiting:'abriendo app…',
+    btn_skip:'omitir', btn_revisit:'retomar',
+    btn_ios:'confirmar — código recibido', btn_resend:'reenviar código',
+    note_android:'capturando código automáticamente',
+    note_ios:'el código aparecerá en tu notificación — confirma abajo',
+    timer:s=>`${s}s`,
+    toast:n=>`${n} reconectada ✓`,
+    comp_hed:'¡todo listo.', comp_sub:'Todas tus apps están reconectadas con Anchor.',
+    paths:{
+      whatsapp:'Configuración → Cuenta → Cambiar número → ingresa tu nuevo número',
+      telegram:'Configuración → Privacidad → Número de teléfono → Cambiar número',
+      signal:'Configuración de cuenta → Número de teléfono → Cambiar número',
+      bbva:'Perfil → Datos de contacto → Teléfono → Modificar',
+      banamex:'Menú → Configuración → Mi perfil → Teléfono celular → Actualizar',
+      santander:'Perfil → Mis datos personales → Teléfono celular → Actualizar',
+      banorte:'Menú → Mi perfil → Cambiar teléfono',
+      uber:'Cuenta → Configuración → Número de teléfono → Agregar número',
+      rappi:'Perfil → Mi cuenta → Datos personales → Teléfono → Cambiar',
+      mercadopago:'Perfil → Tus datos → Teléfono → Cambiar número',
+    }
+  },
+  pt:{
+    nav_back:'← voltar', prog_label:'progresso de reconexão',
+    prog_count:(n,t)=>`${n} / ${t} reconectados`,
+    num_label:'seu número anchor', num_pending:'número aguardando ativação',
+    btn_copy:'copiar', btn_copied:'copiado ✓',
+    lbl_next:'próximos', lbl_done:'prontos', lbl_skipped:'pulados',
+    btn_start:n=>`reconectar ${n}`, btn_waiting:'abrindo app…',
+    btn_skip:'pular', btn_revisit:'retomar',
+    btn_ios:'confirmar — código recebido', btn_resend:'reenviar código',
+    note_android:'capturando código automaticamente',
+    note_ios:'o código aparecerá na sua notificação — confirme abaixo',
+    timer:s=>`${s}s`,
+    toast:n=>`${n} reconectado ✓`,
+    comp_hed:'tudo pronto.', comp_sub:'Todos os seus apps estão reconectados ao Anchor.',
+    paths:{
+      whatsapp:'Configurações → Conta → Mudar número → digite seu novo número',
+      telegram:'Configurações → Privacidade → Número de telefone → Mudar número',
+      signal:'Configurações da conta → Número de telefone → Mudar número',
+      bbva:'Perfil → Dados de contato → Telefone → Editar',
+      banamex:'Menu → Configurações → Meu perfil → Celular → Atualizar',
+      santander:'Perfil → Meus dados pessoais → Celular → Atualizar',
+      banorte:'Menu → Meu perfil → Mudar telefone',
+      uber:'Conta → Configurações → Número de telefone → Adicionar número',
+      rappi:'Perfil → Minha conta → Dados pessoais → Telefone → Mudar',
+      mercadopago:'Perfil → Seus dados → Telefone → Mudar número',
+    }
+  }
+};
+</script>
+<script src="../shared/core-reconnect.js"></script>
+</body>
+</html>

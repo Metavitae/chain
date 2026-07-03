@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#4A7C59">
+<title>Esquiva — Llamadas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jssip/3.10.0/jssip.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --verde: #4A7C59;
+  --verde-d: #2D5C40;
+  --mango: #F0884A;
+  --crema: #FBF3E8;
+  --ink: #1A2E1A;
+  --muted: #7A9A82;
+  --line: rgba(74,124,89,.2);
+  --shimmer: #E8B4D8; /* ONLY in @keyframes — never static */
+}
+/* Esquiva motion — toast slips in/out */
+@keyframes esq-toast-in {
+  0%   { opacity: 0; transform: translateY(6px); }
+  30%  { filter: drop-shadow(0 0 5px var(--shimmer)); }
+  60%  { opacity: 1; transform: translateY(-2px); filter: drop-shadow(0 0 0px transparent); }
+  100% { opacity: 1; transform: translateY(0); filter: none; }
+}
+/* Esquiva brushstroke mark in masthead */
+@keyframes esq-mark-in {
+  0%   { opacity: 0; filter: drop-shadow(0 0 0 transparent); }
+  35%  { opacity: 1; filter: drop-shadow(0 0 6px var(--shimmer)); }
+  100% { opacity: 1; filter: none; }
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--crema);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── HEADER ──────────────────────────────────────────────────────── */
+.masthead {
+  background: var(--verde);
+  padding: 10px 16px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  box-shadow: 0 2px 12px rgba(45,92,64,.25);
+}
+
+.masthead-left { line-height: 1.2; }
+
+.masthead-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--crema);
+  letter-spacing: -0.5px;
+}
+
+.masthead-sub {
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(251,243,232,.6);
+  letter-spacing: 1px;
+  margin-top: 1px;
+}
+
+.lang-pills { display: flex; gap: 4px; }
+.lang-pill {
+  background: rgba(255,255,255,.1);
+  color: rgba(251,243,232,.45);
+  border: 1.5px solid rgba(255,255,255,.18);
+  border-radius: 100px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 5px 11px;
+  cursor: pointer;
+}
+.lang-pill.active { background: var(--crema); color: var(--ink); border-color: transparent; }
+.lang-pill:not(.active):hover { background: rgba(255,255,255,.18); }
+
+/* ── STATUS BAR ───────────────────────────────────────────────────── */
+.status-bar {
+  background: white;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.status-blocks { display: flex; gap: 5px; align-items: center; }
+
+.sq {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ddd;
+  transition: background .2s;
+}
+
+.sq.on { background: var(--verde); }
+
+.status-blocks.blinking .sq.on { animation: sq-blink 0.55s infinite; }
+.status-blocks.blinking .sq.on:nth-child(2) { animation-delay: 0.18s; }
+.status-blocks.blinking .sq.on:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes sq-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+.status-text {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+/* ── SCREENS ──────────────────────────────────────────────────────── */
+.screen { flex: 1; display: none; flex-direction: column; overflow-y: auto; }
+.screen.active { display: flex; }
+
+/* ── SETUP ────────────────────────────────────────────────────────── */
+#screen-setup { padding: 24px 20px; }
+
+.setup-hed {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.5px;
+  margin-bottom: 3px;
+}
+
+.setup-sub {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: .5px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1.5px solid var(--line);
+}
+
+.form-row { margin-bottom: 14px; }
+
+.form-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--verde-d);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.form-input {
+  width: 100%;
+  background: white;
+  border: 1.5px solid var(--line);
+  border-radius: 100px;
+  padding: 11px 16px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color .15s;
+}
+
+.form-input:focus { border-color: var(--verde); }
+
+.btn-connect {
+  width: 100%;
+  background: var(--verde);
+  color: white;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  padding: 15px;
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  margin-top: 8px;
+  box-shadow: 0 4px 16px rgba(74,124,89,.3);
+  transition: background .15s, box-shadow .15s;
+}
+
+.btn-connect:active { background: var(--verde-d); box-shadow: 0 2px 8px rgba(74,124,89,.2); }
+
+/* ── DIALER ───────────────────────────────────────────────────────── */
+#screen-dialer { padding: 0; }
+
+.number-display {
+  background: white;
+  border-bottom: 1.5px solid var(--line);
+  padding: 16px 20px 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-height: 78px;
+  flex-shrink: 0;
+}
+
+.display-digits {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 1px;
+  flex: 1;
+  line-height: 1;
+  word-break: break-all;
+}
+
+.display-digits.empty {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.btn-bs {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 22px;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.btn-bs:active { color: var(--mango); }
+
+.dialpad {
+  padding: 16px 20px 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.dial-key {
+  background: white;
+  border: 1.5px solid var(--line);
+  border-radius: 100px;
+  padding: 13px 6px 11px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 2px 6px rgba(26,46,26,.06);
+  transition: background .1s, box-shadow .1s;
+}
+
+.dial-key:active { background: var(--crema); box-shadow: none; }
+
+.dk-num {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.dk-sub {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 1.5px;
+  margin-top: 2px;
+  min-height: 12px;
+}
+
+.call-row { padding: 10px 20px 14px; flex-shrink: 0; }
+
+.btn-call {
+  width: 100%;
+  background: var(--mango);
+  color: white;
+  font-family: 'Inter', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  padding: 18px;
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(240,136,74,.35);
+  transition: background .1s, box-shadow .1s;
+}
+
+.btn-call:active { background: #d4733a; box-shadow: 0 2px 8px rgba(240,136,74,.2); }
+
+.btn-call:disabled {
+  background: #ddd;
+  color: #aaa;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.settings-row {
+  border-top: 1px solid var(--line);
+  padding: 9px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.settings-link {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 1px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ── IN-CALL OVERLAY ──────────────────────────────────────────────── */
+#overlay-incall {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--verde-d);
+  z-index: 100;
+  flex-direction: column;
+}
+
+#overlay-incall.active { display: flex; }
+
+.incall-header {
+  background: var(--verde);
+  padding: 32px 20px 24px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.incall-headline {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(251,243,232,.7);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.incall-number {
+  font-size: 30px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: 1px;
+}
+
+.incall-timer {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(251,243,232,.6);
+  letter-spacing: 3px;
+  margin-top: 6px;
+}
+
+.incall-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  padding: 28px 20px;
+  gap: 12px;
+}
+
+.incall-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.btn-mute {
+  background: rgba(255,255,255,.12);
+  color: white;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  padding: 16px;
+  border: 1.5px solid rgba(255,255,255,.2);
+  border-radius: 100px;
+  cursor: pointer;
+}
+
+.btn-mute.muted {
+  background: var(--mango);
+  border-color: var(--mango);
+}
+
+.btn-keypad-tog {
+  background: rgba(255,255,255,.12);
+  color: white;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  padding: 16px;
+  border: 1.5px solid rgba(255,255,255,.2);
+  border-radius: 100px;
+  cursor: pointer;
+}
+
+.dtmf-pad {
+  display: none;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.dtmf-pad.hidden { display: none; }
+.dtmf-pad:not(.hidden) { display: grid; }
+
+.dtmf-key {
+  background: rgba(255,255,255,.1);
+  border: 1.5px solid rgba(255,255,255,.15);
+  border-radius: 100px;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: 600;
+  color: white;
+}
+
+.dtmf-key:active { background: rgba(255,255,255,.2); }
+
+.btn-hangup {
+  grid-column: 1 / -1;
+  background: #C8001A;
+  color: white;
+  font-family: 'Inter', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  padding: 18px;
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(200,0,26,.35);
+  transition: background .1s;
+}
+
+.btn-hangup:active { background: #a00015; }
+
+/* ── INCOMING ─────────────────────────────────────────────────────── */
+#overlay-incoming {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--ink);
+  z-index: 150;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  text-align: center;
+}
+
+#overlay-incoming.active { display: flex; }
+
+.incoming-blocks {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.inc-sq {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--verde);
+  animation: inc-blink 0.5s infinite;
+}
+
+.inc-sq:nth-child(2) { animation-delay: 0.17s; }
+.inc-sq:nth-child(3) { animation-delay: 0.34s; }
+
+@keyframes inc-blink {
+  0%, 100% { background: var(--verde); }
+  50% { background: var(--mango); }
+}
+
+.incoming-hed {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255,255,255,.6);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.incoming-number {
+  font-size: 32px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: 1px;
+  margin-bottom: 40px;
+}
+
+.incoming-btns {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.btn-answer {
+  background: var(--verde);
+  color: white;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 16px;
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(74,124,89,.4);
+}
+
+.btn-reject {
+  background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.5);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 16px;
+  border: 1.5px solid rgba(255,255,255,.12);
+  border-radius: 100px;
+  cursor: pointer;
+}
+
+/* ── TOAST ────────────────────────────────────────────────────────── */
+#toast {
+  position: fixed;
+  bottom: 20px;
+  left: 16px;
+  right: 16px;
+  background: var(--ink);
+  color: var(--crema);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  padding: 13px 18px;
+  border-radius: 100px;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,.25);
+}
+
+#toast.show { opacity: 1; animation: esq-toast-in 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="masthead">
+  <div class="masthead-left">
+    <div class="masthead-title" style="display:flex;align-items:center;gap:8px">
+      <svg viewBox="0 0 64 40" width="26" height="16" fill="#FBF3E8" style="overflow:visible;flex-shrink:0;animation:esq-mark-in 0.9s ease-out 0.1s both" aria-hidden="true">
+        <path d="M 2 24 C 8 16, 20 8, 38 4 C 48 1, 57 0, 63 1 C 62 4, 53 6, 44 9 C 26 15, 10 24, 4 36 Z"/>
+      </svg>
+      Esquiva
+    </div>
+    <div class="masthead-sub" id="mh-sub">A mi paso. Mi ritmo.</div>
+  </div>
+  <div class="lang-pills" id="lang-pills"></div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="status-blocks" id="status-blocks">
+    <div class="sq"></div>
+    <div class="sq"></div>
+    <div class="sq"></div>
+  </div>
+  <div class="status-text" id="status-text">DESCONECTADO</div>
+</div>
+
+<!-- ── SETUP ─────────────────────────────────────────────────────── -->
+<div class="screen active" id="screen-setup">
+  <div class="setup-hed" id="setup-hed">Configurar Línea</div>
+  <div class="setup-sub" id="setup-sub">Ingresa tus credenciales SIP</div>
+
+  <div class="form-row">
+    <label class="form-label" id="lbl-user">Usuario SIP</label>
+    <input class="form-input" id="inp-user" type="text" autocomplete="username" spellcheck="false">
+  </div>
+  <div class="form-row">
+    <label class="form-label" id="lbl-pass">Contraseña</label>
+    <input class="form-input" id="inp-pass" type="password" autocomplete="current-password">
+  </div>
+  <div class="form-row">
+    <label class="form-label" id="lbl-ws">Servidor WebSocket</label>
+    <input class="form-input" id="inp-ws" type="text" value="wss://global.sip.twilio.com:5061" spellcheck="false">
+  </div>
+  <div class="form-row">
+    <label class="form-label" id="lbl-domain">Dominio SIP</label>
+    <input class="form-input" id="inp-domain" type="text" value="libregroup.sip.us1.twilio.com" spellcheck="false">
+  </div>
+
+  <button class="btn-connect" id="btn-connect" onclick="connect()">Conectar</button>
+</div>
+
+<!-- ── DIALER ─────────────────────────────────────────────────────── -->
+<div class="screen" id="screen-dialer">
+  <div class="number-display">
+    <div class="display-digits empty" id="display" data-empty="true">Marca un número</div>
+    <button class="btn-bs" onclick="backspace()" aria-label="Borrar">⌫</button>
+  </div>
+
+  <div class="dialpad">
+    <div class="dial-key" onclick="pressKey('1')"><div class="dk-num">1</div><div class="dk-sub">&nbsp;</div></div>
+    <div class="dial-key" onclick="pressKey('2')"><div class="dk-num">2</div><div class="dk-sub">ABC</div></div>
+    <div class="dial-key" onclick="pressKey('3')"><div class="dk-num">3</div><div class="dk-sub">DEF</div></div>
+    <div class="dial-key" onclick="pressKey('4')"><div class="dk-num">4</div><div class="dk-sub">GHI</div></div>
+    <div class="dial-key" onclick="pressKey('5')"><div class="dk-num">5</div><div class="dk-sub">JKL</div></div>
+    <div class="dial-key" onclick="pressKey('6')"><div class="dk-num">6</div><div class="dk-sub">MNO</div></div>
+    <div class="dial-key" onclick="pressKey('7')"><div class="dk-num">7</div><div class="dk-sub">PQRS</div></div>
+    <div class="dial-key" onclick="pressKey('8')"><div class="dk-num">8</div><div class="dk-sub">TUV</div></div>
+    <div class="dial-key" onclick="pressKey('9')"><div class="dk-num">9</div><div class="dk-sub">WXYZ</div></div>
+    <div class="dial-key" onclick="pressKey('*')"><div class="dk-num">*</div><div class="dk-sub">&nbsp;</div></div>
+    <div class="dial-key" onclick="pressKey('0')"><div class="dk-num">0</div><div class="dk-sub">+</div></div>
+    <div class="dial-key" onclick="pressKey('#')"><div class="dk-num">#</div><div class="dk-sub">&nbsp;</div></div>
+  </div>
+
+  <div class="call-row">
+    <button class="btn-call" id="btn-call" onclick="makeCall()">Llamar</button>
+  </div>
+
+  <div class="settings-row">
+    <button class="settings-link" id="settings-link" onclick="showSetup()">⚙ Configuración</button>
+  </div>
+</div>
+
+<!-- ── IN-CALL OVERLAY ───────────────────────────────────────────── -->
+<div id="overlay-incall">
+  <div class="incall-header">
+    <div class="incall-headline" id="incall-hed">En llamada</div>
+    <div class="incall-number" id="incall-num"></div>
+    <div class="incall-timer" id="incall-timer">00:00</div>
+  </div>
+  <div class="incall-body">
+    <div class="incall-actions">
+      <button class="btn-mute" id="btn-mute" onclick="toggleMute()">Silenciar</button>
+      <button class="btn-keypad-tog" id="btn-kpad" onclick="toggleDTMF()">Teclado</button>
+      <div class="dtmf-pad hidden" id="dtmf-pad">
+        <div class="dtmf-key" onclick="sendDTMF('1')">1</div>
+        <div class="dtmf-key" onclick="sendDTMF('2')">2</div>
+        <div class="dtmf-key" onclick="sendDTMF('3')">3</div>
+        <div class="dtmf-key" onclick="sendDTMF('4')">4</div>
+        <div class="dtmf-key" onclick="sendDTMF('5')">5</div>
+        <div class="dtmf-key" onclick="sendDTMF('6')">6</div>
+        <div class="dtmf-key" onclick="sendDTMF('7')">7</div>
+        <div class="dtmf-key" onclick="sendDTMF('8')">8</div>
+        <div class="dtmf-key" onclick="sendDTMF('9')">9</div>
+        <div class="dtmf-key" onclick="sendDTMF('*')">*</div>
+        <div class="dtmf-key" onclick="sendDTMF('0')">0</div>
+        <div class="dtmf-key" onclick="sendDTMF('#')">#</div>
+      </div>
+      <button class="btn-hangup" id="btn-hangup" onclick="hangup()">Colgar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── INCOMING OVERLAY ──────────────────────────────────────────── -->
+<div id="overlay-incoming">
+  <div class="incoming-blocks">
+    <div class="inc-sq"></div>
+    <div class="inc-sq"></div>
+    <div class="inc-sq"></div>
+  </div>
+  <div class="incoming-hed" id="incoming-hed">Llamada entrante</div>
+  <div class="incoming-number" id="incoming-num"></div>
+  <div class="incoming-btns">
+    <button class="btn-answer" id="btn-answer" onclick="answerCall()">Contestar</button>
+    <button class="btn-reject" id="btn-reject" onclick="rejectCall()">Rechazar</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+<audio id="remote-audio" autoplay playsinline></audio>
+
+<script>
+window.BRAND = {
+  prefix:      'esq_',
+  displayName: 'Esquiva',
+  defaultLang: 'es',
+  langs:       ['es','en','pt'],
+  onlineClass: false,
+  L: {
+    es: {
+      mh_sub: 'A mi paso. Mi ritmo.',
+      setup_hed: 'Configurar Línea',
+      setup_sub: 'Ingresa tus credenciales SIP',
+      lbl_user: 'Usuario SIP', lbl_pass: 'Contraseña',
+      lbl_ws: 'Servidor WebSocket', lbl_domain: 'Dominio SIP',
+      btn_connect: 'Conectar',
+      empty_display: 'Marca un número',
+      btn_call: 'Llamar',
+      settings_link: '⚙ Configuración',
+      btn_mute: 'Silenciar', btn_unmute: 'Activar mic',
+      btn_kpad: 'Teclado',
+      btn_hangup: 'Colgar',
+      incoming_hed: 'Llamada entrante',
+      btn_answer: 'Contestar', btn_reject: 'Rechazar',
+      st_offline: 'DESCONECTADO', st_connecting: 'CONECTANDO', st_online: 'EN LÍNEA',
+      st_calling: 'LLAMANDO', st_ringing: 'LLAMANDO', st_incoming: 'LLAMADA ENTRANTE',
+      st_incall: 'EN LLAMADA', st_error: 'ERROR',
+      incall_calling: 'Llamando…', incall_incall: 'En llamada',
+      toast_online: 'Línea activa', toast_ended: 'Llamada terminada',
+      toast_no_num: 'Marca un número', toast_no_line: 'Sin línea — conecta primero',
+      toast_fill: 'Completa todos los campos', toast_error: 'Error de conexión',
+    },
+    en: {
+      mh_sub: 'My pace. My rhythm.',
+      setup_hed: 'Line Setup',
+      setup_sub: 'Enter your SIP credentials',
+      lbl_user: 'SIP User', lbl_pass: 'Password',
+      lbl_ws: 'WebSocket Server', lbl_domain: 'SIP Domain',
+      btn_connect: 'Connect',
+      empty_display: 'Dial a number',
+      btn_call: 'Call',
+      settings_link: '⚙ Settings',
+      btn_mute: 'Mute', btn_unmute: 'Unmute',
+      btn_kpad: 'Keypad',
+      btn_hangup: 'Hang Up',
+      incoming_hed: 'Incoming Call',
+      btn_answer: 'Answer', btn_reject: 'Reject',
+      st_offline: 'OFFLINE', st_connecting: 'CONNECTING', st_online: 'ONLINE',
+      st_calling: 'CALLING', st_ringing: 'RINGING', st_incoming: 'INCOMING CALL',
+      st_incall: 'IN CALL', st_error: 'ERROR',
+      incall_calling: 'Calling…', incall_incall: 'In Call',
+      toast_online: 'Line active', toast_ended: 'Call ended',
+      toast_no_num: 'Dial a number', toast_no_line: 'No line — connect first',
+      toast_fill: 'Fill in all fields', toast_error: 'Connection error',
+    },
+    pt: {
+      mh_sub: 'No meu ritmo. No meu passo.',
+      setup_hed: 'Configurar Linha',
+      setup_sub: 'Insira suas credenciais SIP',
+      lbl_user: 'Usuário SIP', lbl_pass: 'Senha',
+      lbl_ws: 'Servidor WebSocket', lbl_domain: 'Domínio SIP',
+      btn_connect: 'Conectar',
+      empty_display: 'Digite um número',
+      btn_call: 'Ligar',
+      settings_link: '⚙ Configurações',
+      btn_mute: 'Silenciar', btn_unmute: 'Ativar mic',
+      btn_kpad: 'Teclado',
+      btn_hangup: 'Desligar',
+      incoming_hed: 'Chamada recebida',
+      btn_answer: 'Atender', btn_reject: 'Rejeitar',
+      st_offline: 'DESCONECTADO', st_connecting: 'CONECTANDO', st_online: 'ON-LINE',
+      st_calling: 'CHAMANDO', st_ringing: 'CHAMANDO', st_incoming: 'CHAMADA RECEBIDA',
+      st_incall: 'EM CHAMADA', st_error: 'ERRO',
+      incall_calling: 'Chamando…', incall_incall: 'Em chamada',
+      toast_online: 'Linha ativa', toast_ended: 'Chamada encerrada',
+      toast_no_num: 'Digite um número', toast_no_line: 'Sem linha — conecte primeiro',
+      toast_fill: 'Preencha todos os campos', toast_error: 'Erro de conexão',
+    }
+  }
+};
+</script>
+<script src="../shared/core-caller.js"></script>
+</body>
+</html>

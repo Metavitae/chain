@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#4A7C59">
+<title>Esquiva — Reconecta tus apps</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --verde:#4A7C59;--mango:#F0884A;--crema:#FDF6EC;--tierra:#6B4C2A;
+  --arena:#EDD5B3;--blanco:#FFFFFF;--negro:#1A1208;
+  --grad:linear-gradient(135deg,#4A7C59 0%,#2D5A3D 100%);
+  --shimmer:#E8B4D8
+}
+@keyframes esq-mark-in{0%{opacity:0;filter:drop-shadow(0 0 0 transparent)}35%{opacity:1;filter:drop-shadow(0 0 6px var(--shimmer))}100%{opacity:1;filter:none}}
+@keyframes esq-toast-in{0%{opacity:0;transform:scale(.93);box-shadow:0 0 0 0 transparent}40%{box-shadow:0 0 0 6px var(--shimmer)}100%{opacity:1;transform:scale(1);box-shadow:none}}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--crema);font-family:'Inter',sans-serif;min-height:100vh;padding-bottom:56px}
+
+header{background:var(--grad)}
+.hdr-inner{max-width:480px;margin:0 auto;padding:14px 16px 12px}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hdr-logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo-text{font-size:20px;font-weight:800;color:#fff;letter-spacing:-0.5px}
+.hdr-back{font-size:12px;font-weight:600;color:rgba(255,255,255,.8);text-decoration:none;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:100px}
+.lang-pills{display:flex;gap:4px}
+.lang-pill{background:rgba(255,255,255,.12);color:rgba(255,255,255,.6);border:none;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:1px;padding:5px 10px;border-radius:100px;cursor:pointer;text-transform:uppercase}
+.lang-pill.active{background:var(--mango);color:#fff}
+.lang-pill:not(.active):hover{background:rgba(255,255,255,.2)}
+
+.progress-wrap{background:#fff;border-bottom:1px solid var(--arena);padding:14px 16px}
+.progress-inner{max-width:480px;margin:0 auto}
+.prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.prog-label{font-size:11px;font-weight:700;color:var(--verde);letter-spacing:1px;text-transform:uppercase}
+.prog-count{font-size:13px;font-weight:600;color:var(--negro)}
+.prog-track{background:var(--arena);height:6px;border-radius:100px;overflow:hidden}
+.prog-fill{background:var(--verde);height:100%;border-radius:100px;transition:width .4s}
+
+.number-banner{max-width:480px;margin:16px auto 0;background:#fff;border-radius:16px;border:2px solid var(--arena);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px rgba(74,124,89,.08)}
+.num-label{font-size:11px;font-weight:700;color:var(--verde);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.num-display{font-size:24px;font-weight:800;color:var(--negro);letter-spacing:1px}
+.num-pending{font-size:13px;font-weight:500;color:#aaa}
+.btn-copy{background:var(--verde);color:#fff;border:none;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;padding:7px 14px;border-radius:100px;cursor:pointer;flex-shrink:0}
+.btn-copy.copied{background:#2D5A3D}
+
+.app-list{max-width:480px;margin:0 auto;padding:0 16px}
+.active-wrap{margin-top:16px}
+.active-card{background:#fff;border-radius:16px;border:2px solid var(--verde);box-shadow:0 4px 20px rgba(74,124,89,.15);overflow:hidden}
+.active-hdr{background:var(--grad);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.active-hdr-name{font-family:'Playfair Display',serif;font-size:18px;color:#fff;display:flex;align-items:center;gap:8px}
+.active-timer{font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,.7);cursor:default}
+.active-body{padding:16px}
+.hint-path{background:rgba(240,136,74,.10);border-left:3px solid var(--mango);padding:9px 12px;margin-bottom:12px;font-size:12px;font-weight:600;color:var(--tierra);border-radius:0 8px 8px 0;line-height:1.7}
+.capture-note{font-size:11px;font-weight:700;color:var(--verde);letter-spacing:.5px;margin-bottom:12px}
+
+/* equal-weight button row — spec §10 */
+.btn-row{display:flex;gap:8px}
+.btn-row .btn-reconnect{flex:1;width:auto}
+.btn-reconnect{width:100%;background:var(--verde);color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;padding:13px;border:none;border-radius:100px;cursor:pointer}
+.btn-reconnect[disabled]{opacity:.38;cursor:default}
+.btn-skip{flex:1;background:none;color:var(--verde);border:2px solid var(--verde);font-family:'Inter',sans-serif;font-size:14px;font-weight:700;padding:13px;border-radius:100px;cursor:pointer}
+.btn-ios-confirm{width:100%;background:#fff;color:var(--verde);border:2px solid var(--verde);font-family:'Inter',sans-serif;font-size:13px;font-weight:700;padding:12px;border-radius:100px;cursor:pointer;margin-top:8px}
+.btn-resend{width:100%;background:none;color:var(--tierra);border:1.5px solid var(--arena);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;padding:11px;border-radius:100px;cursor:pointer;margin-top:8px;display:none}
+
+.queue-section{margin-top:12px}
+.queue-label{font-size:11px;font-weight:700;color:var(--tierra);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;padding-left:2px}
+.queue-item{background:#fff;border-radius:12px;border:1.5px solid var(--arena);padding:12px 14px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.queue-item.just-done{animation:esq-toast-in .55s ease-out forwards}
+.queue-left{display:flex;align-items:center;gap:9px}
+.queue-icon{font-size:18px;line-height:1}
+.queue-name{font-family:'Playfair Display',serif;font-size:15px;color:var(--negro)}
+.q-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:100px}
+.q-badge.pend{background:var(--arena);color:var(--tierra)}
+.q-badge.done{background:#d4f0e0;color:#1a6b3a}
+.btn-revisit{background:none;color:var(--verde);border:1.5px solid var(--verde);font-family:'Inter',sans-serif;font-size:11px;font-weight:700;padding:5px 12px;border-radius:100px;cursor:pointer}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--verde);color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;padding:10px 20px;border-radius:100px;opacity:0;transition:opacity .22s;pointer-events:none;z-index:200;white-space:nowrap;box-shadow:0 4px 16px rgba(45,90,61,.35)}
+.toast.show{opacity:1}
+
+.complete{display:none;max-width:480px;margin:16px auto;background:var(--grad);border-radius:20px;padding:32px 24px;text-align:center;box-shadow:0 8px 32px rgba(74,124,89,.3)}
+.complete.show{display:block}
+.comp-icon{display:flex;justify-content:center;margin-bottom:12px}
+.comp-hed{font-size:32px;font-weight:800;color:#fff;line-height:1;margin-bottom:8px}
+.comp-sub{font-size:14px;font-weight:500;color:rgba(255,255,255,.8)}
+
+.px16{padding:0 16px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <a href="index.html" class="hdr-logo">
+        <svg viewBox="0 0 64 40" width="28" height="18" fill="rgba(255,255,255,.9)" style="overflow:visible;flex-shrink:0;animation:esq-mark-in 0.9s ease-out 0.1s both" aria-hidden="true"><path d="M 2 24 C 8 16, 20 8, 38 4 C 48 1, 57 0, 63 1 C 62 4, 53 6, 44 9 C 26 15, 10 24, 4 36 Z"/></svg>
+        <span class="logo-text">Esquiva</span>
+      </a>
+      <a href="index.html" class="hdr-back" id="nav-back">← Volver</a>
+    </div>
+    <div class="lang-pills" id="lang-pills"></div>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="prog-top">
+      <span class="prog-label" id="prog-label">Progreso</span>
+      <span class="prog-count" id="prog-count">0 / 0</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="px16">
+  <div class="number-banner">
+    <div>
+      <div class="num-label" id="num-label">Tu número Esquiva</div>
+      <div id="num-display"></div>
+    </div>
+    <button class="btn-copy" id="btn-copy" onclick="copyNum()" style="display:none">Copiar</button>
+  </div>
+</div>
+
+<div class="app-list" id="app-list"></div>
+
+<div class="px16">
+  <div class="complete" id="complete-screen">
+    <div class="comp-icon">
+      <svg viewBox="0 0 64 40" width="72" height="45" fill="rgba(255,255,255,0.9)" style="overflow:visible" aria-hidden="true"><path d="M 2 24 C 8 16, 20 8, 38 4 C 48 1, 57 0, 63 1 C 62 4, 53 6, 44 9 C 26 15, 10 24, 4 36 Z"/></svg>
+    </div>
+    <div class="comp-hed" id="comp-hed">¡Todo listo!</div>
+    <div class="comp-sub" id="comp-sub">Todas tus apps están reconectadas a Esquiva</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.BRAND = { prefix: 'esq_', defaultLang: 'es', langs: ['es','en','pt'] };
+window.T = {
+  es:{
+    nav_back:'← Volver', prog_label:'Progreso de reconexión',
+    prog_count:(n,t)=>`${n} de ${t} reconectadas`,
+    num_label:'Tu número Esquiva', num_pending:'Número pendiente de activación',
+    btn_copy:'Copiar', btn_copied:'Copiado ✓',
+    lbl_next:'A continuación', lbl_done:'Listas', lbl_skipped:'Omitidas',
+    btn_start:n=>`Reconectar ${n}`, btn_waiting:'Abriendo app…',
+    btn_skip:'Omitir', btn_revisit:'Retomar',
+    btn_ios:'Confirmar — código recibido', btn_resend:'Reenviar código',
+    note_android:'Capturando código automáticamente',
+    note_ios:'El código aparecerá en tu notificación — confirma abajo',
+    timer:s=>`${s}s`,
+    toast:n=>`${n} reconectada ✓`,
+    comp_hed:'¡Todo listo!', comp_sub:'Todas tus apps están reconectadas a Esquiva',
+    paths:{
+      whatsapp:'Configuración → Cuenta → Cambiar número → ingresa tu nuevo número',
+      telegram:'Configuración → Privacidad → Número de teléfono → Cambiar número',
+      signal:'Configuración de cuenta → Número de teléfono → Cambiar número',
+      bbva:'Perfil → Datos de contacto → Teléfono → Modificar',
+      banamex:'Menú → Configuración → Mi perfil → Teléfono celular → Actualizar',
+      santander:'Perfil → Mis datos personales → Teléfono celular → Actualizar',
+      banorte:'Menú → Mi perfil → Cambiar teléfono',
+      uber:'Cuenta → Configuración → Número de teléfono → Agregar número',
+      rappi:'Perfil → Mi cuenta → Datos personales → Teléfono → Cambiar',
+      mercadopago:'Perfil → Tus datos → Teléfono → Cambiar número',
+    }
+  },
+  en:{
+    nav_back:'← Back', prog_label:'Reconnection progress',
+    prog_count:(n,t)=>`${n} of ${t} reconnected`,
+    num_label:'Your Esquiva number', num_pending:'Number pending activation',
+    btn_copy:'Copy', btn_copied:'Copied ✓',
+    lbl_next:'Up next', lbl_done:'Done', lbl_skipped:'Skipped',
+    btn_start:n=>`Reconnect ${n}`, btn_waiting:'Opening app…',
+    btn_skip:'Skip', btn_revisit:'Revisit',
+    btn_ios:'Confirm — code received', btn_resend:'Resend code',
+    note_android:'Capturing code automatically',
+    note_ios:'Code will appear in your notification — confirm below',
+    timer:s=>`${s}s`,
+    toast:n=>`${n} reconnected ✓`,
+    comp_hed:'All done!', comp_sub:'All your apps are reconnected to Esquiva',
+    paths:{
+      whatsapp:'Settings → Account → Change Number → enter your new number',
+      telegram:'Settings → Privacy → Phone Number → Change Number',
+      signal:'Account Settings → Phone Number → Change Number',
+      bbva:'Profile → Contact Details → Phone → Edit',
+      banamex:'Menu → Settings → My profile → Mobile phone → Update',
+      santander:'Profile → My personal details → Mobile phone → Update',
+      banorte:'Menu → My profile → Change phone',
+      uber:'Account → Settings → Phone number → Add phone number',
+      rappi:'Profile → My account → Personal data → Phone → Change',
+      mercadopago:'Profile → Your details → Phone → Change number',
+    }
+  },
+  pt:{
+    nav_back:'← Voltar', prog_label:'Progresso de reconexão',
+    prog_count:(n,t)=>`${n} de ${t} reconectados`,
+    num_label:'Seu número Esquiva', num_pending:'Número aguardando ativação',
+    btn_copy:'Copiar', btn_copied:'Copiado ✓',
+    lbl_next:'Próximos', lbl_done:'Prontos', lbl_skipped:'Pulados',
+    btn_start:n=>`Reconectar ${n}`, btn_waiting:'Abrindo app…',
+    btn_skip:'Pular', btn_revisit:'Retomar',
+    btn_ios:'Confirmar — código recebido', btn_resend:'Reenviar código',
+    note_android:'Capturando código automaticamente',
+    note_ios:'O código aparecerá na sua notificação — confirme abaixo',
+    timer:s=>`${s}s`,
+    toast:n=>`${n} reconectado ✓`,
+    comp_hed:'Tudo pronto!', comp_sub:'Todos os seus apps estão reconectados ao Esquiva',
+    paths:{
+      whatsapp:'Configurações → Conta → Mudar número → digite seu novo número',
+      telegram:'Configurações → Privacidade → Número de telefone → Mudar número',
+      signal:'Configurações da conta → Número de telefone → Mudar número',
+      bbva:'Perfil → Dados de contato → Telefone → Editar',
+      banamex:'Menu → Configurações → Meu perfil → Celular → Atualizar',
+      santander:'Perfil → Meus dados pessoais → Celular → Atualizar',
+      banorte:'Menu → Meu perfil → Mudar telefone',
+      uber:'Conta → Configurações → Número de telefone → Adicionar número',
+      rappi:'Perfil → Minha conta → Dados pessoais → Telefone → Mudar',
+      mercadopago:'Perfil → Seus dados → Telefone → Mudar número',
+    }
+  }
+};
+</script>
+<script src="../shared/core-reconnect.js"></script>
+</body>
+</html>

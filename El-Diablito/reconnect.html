@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#C8001A">
+<title>El Diablito — Reconecta tus apps</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{--rojo:#C8001A;--negro:#0A0A0A;--amarillo:#F5C518;--crema:#EDE0C4;--gris:#2A2A2A}
+@keyframes stamp-slam{
+  0%{opacity:0;transform:scale(2.2) rotate(-12deg)}
+  55%{transform:scale(.93) rotate(3deg)}
+  75%{transform:scale(1.06) rotate(-2deg)}
+  100%{opacity:1;transform:scale(1) rotate(-4deg)}
+}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
+body{background:var(--crema);font-family:'Oswald',sans-serif;min-height:100vh;padding-bottom:40px}
+
+.masthead{background:var(--rojo);border-bottom:5px solid var(--negro)}
+.mh-top{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 4px;border-bottom:2px solid var(--amarillo)}
+.mh-top span{font-family:'Oswald',sans-serif;font-size:10px;color:var(--amarillo);letter-spacing:1px;text-transform:uppercase}
+.lang-pills{display:flex;gap:3px}
+.lang-pill{background:none;color:rgba(245,197,24,.45);border:2px solid rgba(245,197,24,.2);font-family:'Oswald',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;padding:3px 7px;cursor:pointer;text-transform:uppercase}
+.lang-pill.active{background:var(--amarillo);color:var(--negro);border-color:var(--amarillo)}
+.lang-pill:not(.active):hover{border-color:rgba(245,197,24,.55);color:var(--amarillo)}
+.mh-main{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 8px}
+.mh-h1{font-family:'Anton',sans-serif;font-size:26px;color:var(--amarillo);text-shadow:2px 2px 0 var(--negro);text-transform:uppercase;letter-spacing:-1px;line-height:1}
+.mh-back{font-family:'Oswald',sans-serif;font-size:11px;color:var(--crema);letter-spacing:1px;text-transform:uppercase;text-decoration:none;border:2px solid rgba(237,224,196,.4);padding:4px 8px}
+
+.progress-wrap{background:var(--negro);border-bottom:3px solid var(--rojo);padding:8px 12px}
+.progress-label{font-family:'Anton',sans-serif;font-size:11px;color:var(--amarillo);letter-spacing:3px;text-transform:uppercase;margin-bottom:6px}
+.progress-track{background:#333;height:8px}
+.progress-fill{background:var(--amarillo);height:100%;transition:width .4s}
+.progress-count{font-family:'Oswald',sans-serif;font-size:11px;color:#888;letter-spacing:2px;text-transform:uppercase;margin-top:5px}
+
+.number-banner{margin:12px;background:var(--negro);border:4px solid var(--rojo);padding:12px 16px;box-shadow:4px 4px 0 var(--rojo);display:flex;justify-content:space-between;align-items:center}
+.num-label{font-family:'Oswald',sans-serif;font-size:10px;color:var(--amarillo);letter-spacing:3px;text-transform:uppercase;margin-bottom:4px}
+.num-display{font-family:'Anton',sans-serif;font-size:26px;color:var(--amarillo);letter-spacing:3px;line-height:1}
+.num-pending{font-family:'Oswald',sans-serif;font-size:13px;color:#666;letter-spacing:2px;text-transform:uppercase}
+.btn-copy{background:none;border:2px solid rgba(245,197,24,.4);color:rgba(245,197,24,.6);font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:2px;padding:5px 10px;cursor:pointer;text-transform:uppercase;flex-shrink:0}
+.btn-copy.copied{color:var(--amarillo);border-color:var(--amarillo)}
+
+.app-list{padding:0 12px}
+.active-wrap{margin-top:12px}
+.active-card{background:#fff;border:3px solid var(--negro);box-shadow:5px 5px 0 var(--rojo)}
+.active-hdr{background:var(--negro);padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.active-hdr-name{font-family:'Anton',sans-serif;font-size:16px;color:var(--amarillo);text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.active-timer{font-family:'Oswald',sans-serif;font-size:14px;font-weight:700;color:rgba(245,197,24,.65);cursor:default}
+.active-body{padding:14px;background:var(--crema)}
+.hint-path{font-family:'Oswald',sans-serif;font-size:12px;color:var(--negro);letter-spacing:.5px;background:var(--amarillo);padding:8px 10px;margin-bottom:12px;line-height:1.7;text-transform:uppercase}
+.capture-note{font-family:'Special Elite',serif;font-size:12px;color:var(--gris);letter-spacing:.5px;margin-bottom:12px}
+
+/* equal-weight button row — spec §10 */
+.btn-row{display:flex;gap:6px}
+.btn-row .btn-reconnect{flex:1;width:auto}
+.btn-reconnect{width:100%;background:var(--rojo);color:var(--amarillo);font-family:'Anton',sans-serif;font-size:16px;letter-spacing:3px;padding:12px;border:3px solid var(--negro);cursor:pointer;text-transform:uppercase}
+.btn-reconnect[disabled]{opacity:.38;cursor:default}
+.btn-skip{flex:1;background:none;color:var(--negro);font-family:'Anton',sans-serif;font-size:16px;letter-spacing:3px;padding:12px;border:3px solid var(--negro);cursor:pointer;text-transform:uppercase}
+.btn-ios-confirm{width:100%;background:var(--negro);color:var(--crema);font-family:'Anton',sans-serif;font-size:14px;letter-spacing:2px;padding:11px;border:3px solid var(--negro);cursor:pointer;text-transform:uppercase;margin-top:6px}
+.btn-resend{width:100%;background:none;color:var(--negro);font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:2px;padding:10px;border:2px solid var(--negro);cursor:pointer;text-transform:uppercase;margin-top:6px;display:none}
+
+.queue-section{margin-top:12px}
+.queue-label{font-family:'Anton',sans-serif;font-size:11px;color:var(--rojo);letter-spacing:3px;text-transform:uppercase;margin-bottom:6px;padding-bottom:4px;border-bottom:2px solid var(--negro)}
+.queue-item{background:#fff;border:3px solid var(--negro);box-shadow:2px 2px 0 var(--negro);padding:11px 14px;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between}
+.queue-left{display:flex;align-items:center;gap:9px}
+.queue-icon{font-size:18px;line-height:1}
+.queue-name{font-family:'Anton',sans-serif;font-size:15px;color:var(--negro);text-transform:uppercase;letter-spacing:1px}
+.stamp{font-family:'Anton',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;border:2px solid}
+.stamp.pend{color:var(--gris);border-color:#ccc}
+.stamp.done{color:var(--rojo);border-color:var(--rojo);background:rgba(200,0,26,.06)}
+.stamp.done.animate{animation:stamp-slam .42s cubic-bezier(.17,.67,.83,.67) forwards}
+.btn-revisit{font-family:'Oswald',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border:2px solid var(--negro);background:none;color:var(--negro);cursor:pointer}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--negro);color:var(--amarillo);font-family:'Anton',sans-serif;font-size:13px;letter-spacing:3px;padding:9px 18px;border:3px solid var(--amarillo);opacity:0;transition:opacity .22s;pointer-events:none;text-transform:uppercase;z-index:200;white-space:nowrap}
+.toast.show{opacity:1}
+
+.complete{display:none;margin:12px;background:var(--negro);border:5px solid var(--amarillo);padding:28px 16px;text-align:center;box-shadow:5px 5px 0 var(--amarillo)}
+.complete.show{display:block}
+.complete-hed{font-family:'Anton',sans-serif;font-size:40px;color:var(--amarillo);text-shadow:3px 3px 0 var(--rojo);text-transform:uppercase;line-height:.9;margin-bottom:8px}
+.complete-sub{font-family:'Oswald',sans-serif;font-size:13px;color:var(--crema);letter-spacing:2px;text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="mh-top">
+    <span id="mh-city">Ciudad de México · 2026</span>
+    <div class="lang-pills" id="lang-pills"></div>
+  </div>
+  <div class="mh-main">
+    <div class="mh-h1">EL DIABLITO</div>
+    <a href="index.html" class="mh-back" id="nav-back">← REGRESAR</a>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label" id="prog-label">PROGRESO DE RECONEXIÓN</div>
+  <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="progress-count" id="prog-count">0 DE 0 APPS RECONECTADAS</div>
+</div>
+
+<div class="number-banner">
+  <div>
+    <div class="num-label" id="num-label">TU NÚMERO EL DIABLITO</div>
+    <div id="num-display"></div>
+  </div>
+  <button class="btn-copy" id="btn-copy" onclick="copyNum()" style="display:none">COPIAR</button>
+</div>
+
+<div class="app-list" id="app-list"></div>
+
+<div style="margin:12px">
+  <div class="complete" id="complete-screen">
+    <div class="complete-hed" id="comp-hed">¡LISTO,<br>DIABLO!</div>
+    <div class="complete-sub" id="comp-sub">TODAS TUS APPS ESTÁN RECONECTADAS</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.BRAND = { prefix: 'ed_', defaultLang: 'es', langs: ['es','en'] };
+window.T = {
+  es:{
+    nav_back:'← REGRESAR', prog_label:'PROGRESO DE RECONEXIÓN',
+    prog_count:(n,t)=>`${n} DE ${t} APPS RECONECTADAS`,
+    num_label:'TU NÚMERO EL DIABLITO', num_pending:'NÚMERO PENDIENTE',
+    btn_copy:'COPIAR', btn_copied:'COPIADO ✓',
+    lbl_next:'A CONTINUACIÓN', lbl_done:'RECONECTADAS', lbl_skipped:'OMITIDAS',
+    btn_start:n=>`RECONECTAR ${n.toUpperCase()}`, btn_waiting:'ABRIENDO APP…',
+    btn_skip:'OMITIR', btn_revisit:'RETOMAR',
+    btn_ios:'CONFIRMAR — CÓDIGO RECIBIDO', btn_resend:'REENVIAR CÓDIGO',
+    note_android:'Capturando código automáticamente.',
+    note_ios:'El código aparecerá en tu notificación. Confirma abajo.',
+    timer:s=>`${s}S`,
+    toast:n=>`${n.toUpperCase()} RECONECTADA ✓`,
+    comp_hed:'¡LISTO,<br>DIABLO!', comp_sub:'TODAS TUS APPS ESTÁN RECONECTADAS',
+    paths:{
+      whatsapp:'CONFIGURACIÓN → CUENTA → CAMBIAR NÚMERO',
+      telegram:'CONFIGURACIÓN → PRIVACIDAD → NÚMERO → CAMBIAR',
+      signal:'CONFIGURACIÓN → NÚMERO DE TELÉFONO → CAMBIAR',
+      bbva:'PERFIL → DATOS DE CONTACTO → TELÉFONO → MODIFICAR',
+      banamex:'MENÚ → CONFIGURACIÓN → MI PERFIL → TELÉFONO → ACTUALIZAR',
+      santander:'PERFIL → MIS DATOS → TELÉFONO CELULAR → ACTUALIZAR',
+      banorte:'MENÚ → MI PERFIL → CAMBIAR TELÉFONO',
+      uber:'CUENTA → CONFIGURACIÓN → NÚMERO → AGREGAR',
+      rappi:'PERFIL → MI CUENTA → DATOS PERSONALES → TELÉFONO → CAMBIAR',
+      mercadopago:'PERFIL → TUS DATOS → TELÉFONO → CAMBIAR NÚMERO',
+    }
+  },
+  en:{
+    nav_back:'← BACK', prog_label:'RECONNECTION PROGRESS',
+    prog_count:(n,t)=>`${n} OF ${t} APPS RECONNECTED`,
+    num_label:'YOUR EL DIABLITO NUMBER', num_pending:'NUMBER PENDING',
+    btn_copy:'COPY', btn_copied:'COPIED ✓',
+    lbl_next:'UP NEXT', lbl_done:'RECONNECTED', lbl_skipped:'SKIPPED',
+    btn_start:n=>`RECONNECT ${n.toUpperCase()}`, btn_waiting:'OPENING APP…',
+    btn_skip:'SKIP', btn_revisit:'REVISIT',
+    btn_ios:'CONFIRM — CODE RECEIVED', btn_resend:'RESEND CODE',
+    note_android:'Capturing code automatically.',
+    note_ios:'Code will appear in your notification. Confirm below.',
+    timer:s=>`${s}S`,
+    toast:n=>`${n.toUpperCase()} RECONNECTED ✓`,
+    comp_hed:'ALL DONE,<br>DEVIL!', comp_sub:'ALL YOUR APPS ARE RECONNECTED',
+    paths:{
+      whatsapp:'SETTINGS → ACCOUNT → CHANGE NUMBER',
+      telegram:'SETTINGS → PRIVACY → PHONE NUMBER → CHANGE',
+      signal:'ACCOUNT SETTINGS → PHONE NUMBER → CHANGE',
+      bbva:'PROFILE → CONTACT DETAILS → PHONE → EDIT',
+      banamex:'MENU → SETTINGS → MY PROFILE → MOBILE PHONE → UPDATE',
+      santander:'PROFILE → MY DETAILS → MOBILE PHONE → UPDATE',
+      banorte:'MENU → MY PROFILE → CHANGE PHONE',
+      uber:'ACCOUNT → SETTINGS → PHONE NUMBER → ADD',
+      rappi:'PROFILE → MY ACCOUNT → PERSONAL DATA → PHONE → CHANGE',
+      mercadopago:'PROFILE → YOUR DETAILS → PHONE → CHANGE NUMBER',
+    }
+  }
+};
+</script>
+<script src="../shared/core-reconnect.js"></script>
+</body>
+</html>

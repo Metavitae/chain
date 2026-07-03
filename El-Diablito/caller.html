@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#C8001A">
+<title>El Diablito — Llamadas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jssip/3.10.0/jssip.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rojo: #C8001A;
+  --negro: #0A0A0A;
+  --amarillo: #F5C518;
+  --crema: #EDE0C4;
+  --gris: #2A2A2A;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; border-radius: 0 !important; }
+
+body {
+  background: var(--crema);
+  font-family: 'Oswald', sans-serif;
+  min-height: 100vh;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── MASTHEAD ─────────────────────────────────────────────────────── */
+.masthead {
+  background: var(--rojo);
+  border-bottom: 5px solid var(--negro);
+  padding: 8px 12px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.masthead-left { line-height: 1; }
+
+.masthead-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 30px;
+  color: var(--amarillo);
+  text-shadow: 2px 2px 0 var(--negro);
+  text-transform: uppercase;
+  letter-spacing: -1px;
+}
+
+.masthead-sub {
+  font-family: 'Oswald', sans-serif;
+  font-size: 10px;
+  color: var(--crema);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+.lang-pills { display: flex; gap: 2px; }
+.lang-pill {
+  background: var(--negro);
+  color: rgba(245,197,24,.45);
+  border: 2px solid rgba(245,197,24,.25);
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 5px 9px;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+.lang-pill.active { background: var(--rojo); color: var(--crema); border-color: var(--rojo); }
+.lang-pill:not(.active):hover { border-color: rgba(245,197,24,.55); color: var(--amarillo); }
+
+/* ── STATUS BAR ───────────────────────────────────────────────────── */
+.status-bar {
+  background: var(--negro);
+  border-bottom: 3px solid var(--rojo);
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.status-blocks { display: flex; gap: 5px; }
+
+.sq {
+  width: 10px;
+  height: 10px;
+  background: #333;
+}
+
+.sq.on { background: var(--amarillo); }
+
+.status-blocks.blinking .sq.on {
+  animation: sq-blink 0.55s infinite;
+}
+.status-blocks.blinking .sq.on:nth-child(2) { animation-delay: 0.18s; }
+.status-blocks.blinking .sq.on:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes sq-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+
+.status-text {
+  font-family: 'Anton', sans-serif;
+  font-size: 13px;
+  color: var(--amarillo);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* ── SCREENS ──────────────────────────────────────────────────────── */
+.screen { flex: 1; display: none; flex-direction: column; overflow-y: auto; }
+.screen.active { display: flex; }
+
+/* ── SETUP SCREEN ─────────────────────────────────────────────────── */
+#screen-setup { padding: 20px 16px 24px; }
+
+.setup-hed {
+  font-family: 'Anton', sans-serif;
+  font-size: 26px;
+  color: var(--rojo);
+  text-shadow: 2px 2px 0 var(--negro);
+  text-transform: uppercase;
+}
+
+.setup-sub {
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  color: var(--gris);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-bottom: 3px solid var(--negro);
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  margin-top: 2px;
+}
+
+.form-row { margin-bottom: 12px; }
+
+.form-label {
+  display: block;
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--negro);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.form-input {
+  width: 100%;
+  background: white;
+  border: 3px solid var(--negro);
+  padding: 10px 12px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 15px;
+  color: var(--negro);
+  outline: none;
+}
+
+.form-input:focus { border-color: var(--rojo); }
+
+.btn-connect {
+  width: 100%;
+  background: var(--rojo);
+  color: var(--amarillo);
+  font-family: 'Anton', sans-serif;
+  font-size: 24px;
+  letter-spacing: 3px;
+  padding: 15px;
+  border: 4px solid var(--negro);
+  box-shadow: 4px 4px 0 var(--negro);
+  cursor: pointer;
+  text-transform: uppercase;
+  margin-top: 6px;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.btn-connect:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--negro);
+}
+
+/* ── DIALER SCREEN ────────────────────────────────────────────────── */
+#screen-dialer { padding: 0; }
+
+.number-display {
+  background: var(--negro);
+  border-bottom: 4px solid var(--rojo);
+  padding: 14px 16px 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-height: 76px;
+  flex-shrink: 0;
+}
+
+.display-digits {
+  font-family: 'Anton', sans-serif;
+  font-size: 38px;
+  color: var(--amarillo);
+  letter-spacing: 2px;
+  flex: 1;
+  line-height: 1;
+  word-break: break-all;
+}
+
+.display-digits.empty {
+  font-size: 14px;
+  color: #444;
+  letter-spacing: 3px;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 400;
+}
+
+.btn-bs {
+  background: none;
+  border: none;
+  color: #555;
+  font-size: 26px;
+  padding: 0 4px 2px;
+  cursor: pointer;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.btn-bs:active { color: var(--rojo); }
+
+/* DIALPAD */
+.dialpad {
+  padding: 14px 16px 6px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.dial-key {
+  background: var(--crema);
+  border: 3px solid var(--negro);
+  box-shadow: 3px 3px 0 var(--negro);
+  padding: 13px 6px 11px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.07s, box-shadow 0.07s;
+}
+
+.dial-key:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--negro);
+}
+
+.dk-num {
+  font-family: 'Anton', sans-serif;
+  font-size: 28px;
+  color: var(--negro);
+  line-height: 1;
+}
+
+.dk-sub {
+  font-family: 'Oswald', sans-serif;
+  font-size: 9px;
+  color: var(--gris);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: 2px;
+  min-height: 12px;
+}
+
+/* CALL BUTTON */
+.call-row {
+  padding: 10px 16px 14px;
+  flex-shrink: 0;
+}
+
+.btn-call {
+  width: 100%;
+  background: var(--rojo);
+  color: var(--amarillo);
+  font-family: 'Anton', sans-serif;
+  font-size: 30px;
+  letter-spacing: 5px;
+  padding: 17px;
+  border: 4px solid var(--negro);
+  box-shadow: 4px 4px 0 var(--negro);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.btn-call:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--negro);
+}
+
+.btn-call:disabled {
+  background: var(--gris);
+  color: #444;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.settings-row {
+  border-top: 2px solid #ccc;
+  padding: 8px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.settings-link {
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  color: var(--gris);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+/* ── IN-CALL OVERLAY ──────────────────────────────────────────────── */
+#overlay-incall {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--crema);
+  z-index: 100;
+  flex-direction: column;
+}
+
+#overlay-incall.active { display: flex; }
+
+.incall-header {
+  background: var(--rojo);
+  border-bottom: 6px solid var(--negro);
+  padding: 20px 16px 16px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.incall-headline {
+  font-family: 'Anton', sans-serif;
+  font-size: 36px;
+  color: var(--amarillo);
+  text-shadow: 3px 3px 0 var(--negro);
+  text-transform: uppercase;
+  line-height: 0.9;
+}
+
+.incall-number {
+  font-family: 'Oswald', sans-serif;
+  font-size: 22px;
+  color: var(--crema);
+  letter-spacing: 3px;
+  margin-top: 8px;
+}
+
+.incall-timer {
+  font-family: 'Anton', sans-serif;
+  font-size: 13px;
+  color: var(--amarillo);
+  letter-spacing: 5px;
+  margin-top: 5px;
+}
+
+.incall-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  padding: 20px 16px;
+  gap: 12px;
+}
+
+.incall-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.btn-mute {
+  background: var(--amarillo);
+  color: var(--negro);
+  font-family: 'Anton', sans-serif;
+  font-size: 15px;
+  letter-spacing: 2px;
+  padding: 14px;
+  border: 3px solid var(--negro);
+  box-shadow: 3px 3px 0 var(--negro);
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.btn-mute.muted {
+  background: var(--negro);
+  color: var(--amarillo);
+}
+
+.btn-keypad-tog {
+  background: white;
+  color: var(--negro);
+  font-family: 'Anton', sans-serif;
+  font-size: 15px;
+  letter-spacing: 2px;
+  padding: 14px;
+  border: 3px solid var(--negro);
+  box-shadow: 3px 3px 0 var(--negro);
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+/* DTMF mini-keypad */
+.dtmf-pad {
+  display: none;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.dtmf-pad.hidden { display: none; }
+
+.dtmf-key {
+  background: white;
+  border: 2px solid var(--negro);
+  box-shadow: 2px 2px 0 var(--negro);
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  font-family: 'Anton', sans-serif;
+  font-size: 20px;
+  color: var(--negro);
+}
+
+.dtmf-key:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--negro);
+}
+
+.btn-hangup {
+  grid-column: 1 / -1;
+  background: var(--negro);
+  color: var(--amarillo);
+  font-family: 'Anton', sans-serif;
+  font-size: 30px;
+  letter-spacing: 5px;
+  padding: 18px;
+  border: 4px solid var(--negro);
+  box-shadow: 4px 4px 0 var(--rojo);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.btn-hangup:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--rojo);
+}
+
+/* ── INCOMING OVERLAY ─────────────────────────────────────────────── */
+#overlay-incoming {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--negro);
+  z-index: 150;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+#overlay-incoming.active { display: flex; }
+
+.incoming-blocks {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.inc-sq {
+  width: 18px;
+  height: 18px;
+  background: var(--rojo);
+  animation: inc-blink 0.5s infinite;
+}
+
+.inc-sq:nth-child(2) { animation-delay: 0.17s; }
+.inc-sq:nth-child(3) { animation-delay: 0.34s; }
+
+@keyframes inc-blink {
+  0%, 100% { background: var(--rojo); }
+  50% { background: var(--amarillo); }
+}
+
+.incoming-hed {
+  font-family: 'Anton', sans-serif;
+  font-size: 38px;
+  color: var(--amarillo);
+  text-shadow: 3px 3px 0 var(--rojo);
+  text-transform: uppercase;
+  line-height: 0.9;
+  margin-bottom: 10px;
+}
+
+.incoming-number {
+  font-family: 'Oswald', sans-serif;
+  font-size: 26px;
+  color: var(--crema);
+  letter-spacing: 4px;
+  margin-bottom: 36px;
+}
+
+.incoming-btns {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.btn-answer {
+  background: var(--rojo);
+  color: var(--amarillo);
+  font-family: 'Anton', sans-serif;
+  font-size: 20px;
+  letter-spacing: 2px;
+  padding: 16px;
+  border: 4px solid var(--amarillo);
+  box-shadow: 4px 4px 0 var(--amarillo);
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.btn-reject {
+  background: var(--negro);
+  color: #666;
+  font-family: 'Anton', sans-serif;
+  font-size: 20px;
+  letter-spacing: 2px;
+  padding: 16px;
+  border: 4px solid #444;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+/* ── TOAST ────────────────────────────────────────────────────────── */
+#toast {
+  position: fixed;
+  bottom: 20px;
+  left: 12px;
+  right: 12px;
+  background: var(--negro);
+  color: var(--amarillo);
+  font-family: 'Anton', sans-serif;
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 12px 16px;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+#toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="masthead-left">
+    <div class="masthead-title">EL DIABLITO</div>
+    <div class="masthead-sub" id="mh-sub">Tu número · Para siempre</div>
+  </div>
+  <div class="lang-pills" id="lang-pills"></div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="status-blocks" id="status-blocks">
+    <div class="sq"></div>
+    <div class="sq"></div>
+    <div class="sq"></div>
+  </div>
+  <div class="status-text" id="status-text">DESCONECTADO</div>
+</div>
+
+<!-- ── SETUP SCREEN ─────────────────────────────────────────── -->
+<div class="screen active" id="screen-setup">
+  <div class="setup-hed" id="setup-hed">CONFIGURAR LÍNEA</div>
+  <div class="setup-sub" id="setup-sub">Ingresa tus credenciales SIP</div>
+
+  <div class="form-row">
+    <label class="form-label" id="lbl-user">Usuario SIP</label>
+    <input class="form-input" id="inp-user" type="text" autocomplete="username" spellcheck="false">
+  </div>
+  <div class="form-row">
+    <label class="form-label" id="lbl-pass">Contraseña</label>
+    <input class="form-input" id="inp-pass" type="password" autocomplete="current-password">
+  </div>
+  <div class="form-row">
+    <label class="form-label" id="lbl-ws">Servidor WebSocket</label>
+    <input class="form-input" id="inp-ws" type="text" value="wss://global.sip.twilio.com:5061" spellcheck="false">
+  </div>
+  <div class="form-row">
+    <label class="form-label" id="lbl-domain">Dominio SIP</label>
+    <input class="form-input" id="inp-domain" type="text" value="libregroup.sip.us1.twilio.com" spellcheck="false">
+  </div>
+
+  <button class="btn-connect" id="btn-connect" onclick="connect()">CONECTAR</button>
+</div>
+
+<!-- ── DIALER SCREEN ─────────────────────────────────────────── -->
+<div class="screen" id="screen-dialer">
+  <div class="number-display">
+    <div class="display-digits empty" id="display" data-empty="true">MARCA UN NÚMERO</div>
+    <button class="btn-bs" onclick="backspace()" aria-label="Borrar">⌫</button>
+  </div>
+
+  <div class="dialpad">
+    <div class="dial-key" onclick="pressKey('1')"><div class="dk-num">1</div><div class="dk-sub">&nbsp;</div></div>
+    <div class="dial-key" onclick="pressKey('2')"><div class="dk-num">2</div><div class="dk-sub">ABC</div></div>
+    <div class="dial-key" onclick="pressKey('3')"><div class="dk-num">3</div><div class="dk-sub">DEF</div></div>
+    <div class="dial-key" onclick="pressKey('4')"><div class="dk-num">4</div><div class="dk-sub">GHI</div></div>
+    <div class="dial-key" onclick="pressKey('5')"><div class="dk-num">5</div><div class="dk-sub">JKL</div></div>
+    <div class="dial-key" onclick="pressKey('6')"><div class="dk-num">6</div><div class="dk-sub">MNO</div></div>
+    <div class="dial-key" onclick="pressKey('7')"><div class="dk-num">7</div><div class="dk-sub">PQRS</div></div>
+    <div class="dial-key" onclick="pressKey('8')"><div class="dk-num">8</div><div class="dk-sub">TUV</div></div>
+    <div class="dial-key" onclick="pressKey('9')"><div class="dk-num">9</div><div class="dk-sub">WXYZ</div></div>
+    <div class="dial-key" onclick="pressKey('*')"><div class="dk-num">*</div><div class="dk-sub">&nbsp;</div></div>
+    <div class="dial-key" onclick="pressKey('0')"><div class="dk-num">0</div><div class="dk-sub">+</div></div>
+    <div class="dial-key" onclick="pressKey('#')"><div class="dk-num">#</div><div class="dk-sub">&nbsp;</div></div>
+  </div>
+
+  <div class="call-row">
+    <button class="btn-call" id="btn-call" onclick="makeCall()">LLAMAR</button>
+  </div>
+
+  <div class="settings-row">
+    <button class="settings-link" id="settings-link" onclick="showSetup()">⚙ CONFIGURACIÓN</button>
+  </div>
+</div>
+
+<!-- ── IN-CALL OVERLAY ───────────────────────────────────────── -->
+<div id="overlay-incall">
+  <div class="incall-header">
+    <div class="incall-headline" id="incall-hed">EN LLAMADA</div>
+    <div class="incall-number" id="incall-num"></div>
+    <div class="incall-timer" id="incall-timer">00:00</div>
+  </div>
+  <div class="incall-body">
+    <div class="incall-actions">
+      <button class="btn-mute" id="btn-mute" onclick="toggleMute()">SILENCIAR</button>
+      <button class="btn-keypad-tog" id="btn-kpad" onclick="toggleDTMF()">TECLADO</button>
+      <div class="dtmf-pad hidden" id="dtmf-pad">
+        <div class="dtmf-key" onclick="sendDTMF('1')">1</div>
+        <div class="dtmf-key" onclick="sendDTMF('2')">2</div>
+        <div class="dtmf-key" onclick="sendDTMF('3')">3</div>
+        <div class="dtmf-key" onclick="sendDTMF('4')">4</div>
+        <div class="dtmf-key" onclick="sendDTMF('5')">5</div>
+        <div class="dtmf-key" onclick="sendDTMF('6')">6</div>
+        <div class="dtmf-key" onclick="sendDTMF('7')">7</div>
+        <div class="dtmf-key" onclick="sendDTMF('8')">8</div>
+        <div class="dtmf-key" onclick="sendDTMF('9')">9</div>
+        <div class="dtmf-key" onclick="sendDTMF('*')">*</div>
+        <div class="dtmf-key" onclick="sendDTMF('0')">0</div>
+        <div class="dtmf-key" onclick="sendDTMF('#')">#</div>
+      </div>
+      <button class="btn-hangup" id="btn-hangup" onclick="hangup()">COLGAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── INCOMING OVERLAY ──────────────────────────────────────── -->
+<div id="overlay-incoming">
+  <div class="incoming-blocks">
+    <div class="inc-sq"></div>
+    <div class="inc-sq"></div>
+    <div class="inc-sq"></div>
+  </div>
+  <div class="incoming-hed" id="incoming-hed">LLAMADA ENTRANTE</div>
+  <div class="incoming-number" id="incoming-num"></div>
+  <div class="incoming-btns">
+    <button class="btn-answer" id="btn-answer" onclick="answerCall()">CONTESTAR</button>
+    <button class="btn-reject" id="btn-reject" onclick="rejectCall()">RECHAZAR</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<audio id="remote-audio" autoplay playsinline></audio>
+
+<script>
+window.BRAND = {
+  prefix:      'ed_',
+  displayName: 'El Diablito',
+  defaultLang: 'es',
+  langs:       ['es','en'],
+  onlineClass: false,
+  L: {
+    es: {
+      mh_sub: 'Tu número · Para siempre',
+      setup_hed: 'CONFIGURAR LÍNEA',
+      setup_sub: 'Ingresa tus credenciales SIP',
+      lbl_user: 'Usuario SIP', lbl_pass: 'Contraseña',
+      lbl_ws: 'Servidor WebSocket', lbl_domain: 'Dominio SIP',
+      btn_connect: 'CONECTAR',
+      empty_display: 'MARCA UN NÚMERO',
+      btn_call: 'LLAMAR',
+      settings_link: '⚙ CONFIGURACIÓN',
+      btn_mute: 'SILENCIAR', btn_unmute: 'ACTIVAR MIC',
+      btn_kpad: 'TECLADO',
+      btn_hangup: 'COLGAR',
+      incoming_hed: 'LLAMADA ENTRANTE',
+      btn_answer: 'CONTESTAR', btn_reject: 'RECHAZAR',
+      st_offline: 'DESCONECTADO', st_connecting: 'CONECTANDO', st_online: 'EN LÍNEA',
+      st_calling: 'LLAMANDO', st_ringing: 'LLAMANDO', st_incoming: 'LLAMADA ENTRANTE',
+      st_incall: 'EN LLAMADA', st_error: 'ERROR',
+      incall_calling: 'LLAMANDO', incall_incall: 'EN LLAMADA',
+      toast_online: 'LÍNEA ACTIVA', toast_ended: 'LLAMADA TERMINADA',
+      toast_no_num: 'MARCA UN NÚMERO', toast_no_line: 'SIN LÍNEA · CONECTA PRIMERO',
+      toast_fill: 'COMPLETA LOS CAMPOS', toast_error: 'ERROR DE CONEXIÓN',
+    },
+    en: {
+      mh_sub: 'Your number · Forever',
+      setup_hed: 'LINE SETUP',
+      setup_sub: 'Enter your SIP credentials',
+      lbl_user: 'SIP User', lbl_pass: 'Password',
+      lbl_ws: 'WebSocket Server', lbl_domain: 'SIP Domain',
+      btn_connect: 'CONNECT',
+      empty_display: 'DIAL A NUMBER',
+      btn_call: 'CALL',
+      settings_link: '⚙ SETTINGS',
+      btn_mute: 'MUTE', btn_unmute: 'UNMUTE',
+      btn_kpad: 'KEYPAD',
+      btn_hangup: 'HANG UP',
+      incoming_hed: 'INCOMING CALL',
+      btn_answer: 'ANSWER', btn_reject: 'REJECT',
+      st_offline: 'OFFLINE', st_connecting: 'CONNECTING', st_online: 'ONLINE',
+      st_calling: 'CALLING', st_ringing: 'RINGING', st_incoming: 'INCOMING CALL',
+      st_incall: 'IN CALL', st_error: 'ERROR',
+      incall_calling: 'CALLING', incall_incall: 'IN CALL',
+      toast_online: 'LINE ACTIVE', toast_ended: 'CALL ENDED',
+      toast_no_num: 'DIAL A NUMBER', toast_no_line: 'NO LINE · CONNECT FIRST',
+      toast_fill: 'FILL IN ALL FIELDS', toast_error: 'CONNECTION ERROR',
+    }
+  }
+};
+</script>
+<script src="../shared/core-caller.js"></script>
+</body>
+</html>

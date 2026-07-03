@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1A3A2A">
+<title>Anchor — Your Number. Forever.</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --forest: #1A3A2A;
+    --leaf: #2D6A4F;
+    --sun: #F4A228;
+    --sand: #F5F0E8;
+    --white: #FAFAF8;
+    --ink: #0F1F17;
+    --mist: #E8F0EC;
+    --accent: #E8622A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--white);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  nav {
+    position: sticky; top: 0;
+    background: var(--forest);
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: none;
+  }
+
+  .wave-rule { width: 100%; line-height: 0; overflow: hidden; background: var(--forest); flex-shrink: 0; }
+  .wave-rule svg { display: block; width: 100%; height: 10px; }
+  .wave-rule-ink { background: var(--ink); }
+
+  .nav-mark {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--white);
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .anc-icon { display: block; color: var(--sun); flex-shrink: 0; }
+  .nav-mark span { color: var(--sun); }
+
+  .nav-cta {
+    background: var(--sun);
+    color: var(--ink);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    letter-spacing: -0.2px;
+  }
+
+  .hero {
+    background: var(--forest);
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: var(--sun);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  .hero-top {
+    padding: 32px 20px 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--sun);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 24px; height: 2px;
+    background: var(--sun);
+  }
+
+  .hero-h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 48px;
+    line-height: 0.95;
+    color: var(--white);
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+  }
+
+  .hero-h1 em { font-style: normal; color: var(--sun); }
+
+  .hero-body {
+    font-size: 15px;
+    line-height: 1.6;
+    color: rgba(250,250,248,0.72);
+    margin-bottom: 28px;
+    max-width: 340px;
+  }
+
+  .hero-img-zone {
+    width: 100%;
+    height: 260px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border-top: 3px solid var(--sun);
+  }
+
+  .hero-img-zone img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.85) brightness(0.9);
+  }
+
+
+
+  .how {
+    padding: 40px 20px;
+    background: var(--mist);
+    border-bottom: 2px solid rgba(26,58,42,0.12);
+  }
+
+  .section-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--leaf);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-eyebrow::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--leaf);
+    opacity: 0.3;
+  }
+
+  .how-h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    letter-spacing: -1px;
+    color: var(--forest);
+    line-height: 1.1;
+    margin-bottom: 28px;
+  }
+
+  .step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 36px;
+    color: var(--sun);
+    line-height: 1;
+    min-width: 44px;
+    letter-spacing: -2px;
+  }
+
+  .step-content h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--forest);
+    margin-bottom: 4px;
+  }
+
+  .step-content p {
+    font-size: 13px;
+    color: #4A6455;
+    line-height: 1.5;
+  }
+
+  .photo-strip {
+    display: flex;
+    gap: 0;
+    height: 180px;
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    overflow: hidden;
+  }
+
+  .strip-photo { flex: 1; overflow: hidden; }
+
+  .strip-photo img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    filter: saturate(0.8);
+  }
+
+  .strip-divider { width: 2px; background: var(--ink); flex-shrink: 0; }
+
+  .features {
+    padding: 36px 20px;
+    background: var(--white);
+  }
+
+  .features-h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    letter-spacing: -1px;
+    color: var(--forest);
+    margin-bottom: 24px;
+    line-height: 1.1;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: rgba(26,58,42,0.1);
+    border: 2px solid rgba(26,58,42,0.1);
+  }
+
+  .feature-cell {
+    background: var(--white);
+    padding: 16px 14px;
+  }
+
+  .feature-icon { font-size: 20px; margin-bottom: 6px; display: block; }
+
+  .feature-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--forest);
+    margin-bottom: 4px;
+  }
+
+  .feature-desc { font-size: 13px; color: #5A7060; line-height: 1.5; }
+
+  /* LOCAL STATS */
+  .local-stats {
+    padding: 36px 20px;
+    background: var(--mist);
+    border-top: 2px solid rgba(26,58,42,0.1);
+    border-bottom: 2px solid rgba(26,58,42,0.1);
+  }
+
+  .stats-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--leaf);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .stats-h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.8px;
+    color: var(--forest);
+    margin-bottom: 20px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: rgba(26,58,42,0.1);
+    margin-bottom: 12px;
+  }
+
+  .stat-cell {
+    background: var(--white);
+    padding: 14px 12px;
+  }
+
+  .stat-cell-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--sun);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-cell-label { font-size: 13px; color: #5A7060; line-height: 1.4; }
+
+  .ops-block {
+    background: var(--white);
+    padding: 14px;
+    border: 1px solid rgba(26,58,42,0.1);
+  }
+
+  .ops-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--leaf);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .ops-text { font-size: 14px; color: var(--leaf); font-weight: 500; line-height: 1.8; }
+
+  .pricing {
+    padding: 36px 20px;
+    background: var(--forest);
+  }
+
+  .pricing-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--sun);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .pricing-h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--white);
+    letter-spacing: -1px;
+    margin-bottom: 24px;
+    line-height: 1.1;
+  }
+
+  .plan-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 18px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+  }
+
+  .plan-card.featured {
+    background: rgba(244,162,40,0.15);
+    border-color: var(--sun);
+  }
+
+  .plan-price {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--sun);
+    letter-spacing: -1px;
+    min-width: 90px;
+    line-height: 1;
+  }
+
+  .plan-price small {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 400;
+    color: rgba(244,162,40,0.6);
+    display: block;
+    margin-top: 2px;
+    letter-spacing: 0;
+  }
+
+  .plan-info h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--white);
+    margin-bottom: 2px;
+  }
+
+  .plan-info p { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.4; }
+  .plan-arrow { margin-left: auto; color: var(--sun); font-size: 18px; }
+
+  .testimonials {
+    padding: 36px 20px;
+    background: var(--mist);
+  }
+
+  .testimonials-h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: -0.8px;
+    color: var(--forest);
+    margin-bottom: 20px;
+  }
+
+  .testimonial-card {
+    background: var(--white);
+    border: 1px solid rgba(26,58,42,0.12);
+    padding: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .test-portrait {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid var(--sun);
+  }
+
+  .test-portrait img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+  }
+
+  .test-body p { font-size: 13px; color: var(--ink); line-height: 1.5; margin-bottom: 6px; }
+
+  .test-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--leaf);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .cta-block {
+    padding: 40px 20px;
+    background: var(--sun);
+    text-align: center;
+    border-top: 3px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
+  }
+
+  .cta-h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: -1.5px;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+
+  .cta-sub { font-size: 15px; color: rgba(15,31,23,0.7); margin-bottom: 24px; line-height: 1.5; }
+
+  /* BAUHAUS BUTTONS — sharp, geometric, structural */
+  .btn-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: var(--forest);
+    color: var(--white);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 18px 20px;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    text-decoration: none;
+    margin-bottom: 3px;
+    letter-spacing: -0.3px;
+    position: relative;
+  }
+
+  .btn-main::after {
+    content: '→';
+    font-size: 20px;
+    font-weight: 300;
+  }
+
+  .btn-ghost {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: transparent;
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    font-size: 12px;
+    padding: 14px 20px;
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    cursor: pointer;
+    text-decoration: none;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .btn-ghost::after {
+    content: '↗';
+    font-size: 16px;
+  }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,31,23,0.8);
+    z-index: 1000;
+    align-items: flex-end;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal-sheet {
+    background: var(--white);
+    width: 100%;
+    max-height: 90svh;
+    overflow-y: auto;
+    padding: 28px 20px 40px;
+    border-top: 4px solid var(--sun);
+    position: relative;
+  }
+
+  .modal-close-btn {
+    position: absolute;
+    top: 12px; right: 16px;
+    background: none;
+    border: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--leaf);
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  .modal-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--forest);
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+
+  .modal-sub-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--leaf);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(26,58,42,0.12);
+  }
+
+  .field-group { margin-bottom: 16px; }
+
+  .field-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--leaf);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .field-input {
+    width: 100%;
+    background: var(--mist);
+    border: 1px solid rgba(26,58,42,0.2);
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  .field-input:focus { border-color: var(--sun); }
+
+  .success-state { display: none; text-align: center; padding: 30px 0; }
+  .success-icon { font-size: 40px; margin-bottom: 12px; display: block; }
+  .success-state h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--forest);
+    letter-spacing: -0.8px;
+    margin-bottom: 8px;
+  }
+  .success-state p { font-size: 13px; color: #5A7060; }
+
+  footer { background: var(--ink); padding: 28px 20px; }
+
+  .footer-mark {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .footer-mark span { color: var(--sun); }
+
+  .footer-tagline {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .footer-legal { font-size: 11px; color: rgba(255,255,255,0.3); line-height: 1.7; }
+  .footer-legal a { color: rgba(244,162,40,0.5); text-decoration: none; }
+
+  /* LANG SELECTOR */
+  .lang-sel { display: flex; gap: 2px; }
+  .lang-sel button {
+    background: transparent;
+    color: rgba(255,255,255,0.4);
+    border: 1px solid rgba(255,255,255,0.16);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    padding: 5px 8px;
+    cursor: pointer;
+    text-transform: uppercase;
+    border-radius: 0;
+  }
+  .lang-sel button.on { background: var(--sun); color: var(--ink); border-color: var(--sun); }
+  .reconnect-nav { display: block; background: rgba(0,0,0,.25); text-align: center; font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 400; color: rgba(255,255,255,.4); letter-spacing: 2px; text-transform: uppercase; text-decoration: none; padding: 5px 16px 6px; border-top: 1px solid rgba(255,255,255,.08); }
+  .reconnect-nav:hover { color: var(--sun); }
+  .reconnect-modal { display: block; margin-top: 16px; font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 400; color: var(--ink); letter-spacing: 1.5px; text-transform: uppercase; text-decoration: none; background: rgba(245,208,0,.12); border: 1.5px solid rgba(245,208,0,.35); padding: 11px 16px; text-align: center; }
+  .reconnect-modal:hover { background: rgba(245,208,0,.22); }
+
+  /* EARLY ACCESS COUNTDOWN BANNER */
+  .early-banner {
+    background: var(--sun);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    border-bottom: 2px solid var(--ink);
+    flex-wrap: wrap;
+  }
+  .early-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: var(--forest);
+    color: var(--sun);
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+  .early-discount {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--ink);
+    letter-spacing: -1px;
+    white-space: nowrap;
+  }
+  .early-timer {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .timer-unit { text-align: center; min-width: 38px; }
+  .timer-unit span {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--ink);
+    letter-spacing: -1px;
+    display: block;
+    line-height: 1;
+  }
+  .timer-unit small {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    color: rgba(15,31,23,0.55);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .timer-sep {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: rgba(15,31,23,0.5);
+    padding-bottom: 12px;
+    margin: 0 1px;
+  }
+  .early-cta {
+    background: var(--forest);
+    color: var(--white);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 9px 14px;
+    border: none;
+    cursor: pointer;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-mark">
+    <svg class="anc-icon" width="15" height="17" viewBox="0 0 16 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="8" cy="4" r="2.5" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="6.5" x2="8" y2="16" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/><line x1="4.5" y1="7" x2="11.5" y2="7" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/><path d="M2 12 Q8 17 14 12" stroke="currentColor" stroke-width="1.5" fill="none"/><line x1="2" y1="12" x2="2" y2="14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/><line x1="14" y1="12" x2="14" y2="14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+    Anchor
+  </div>
+  <div class="lang-sel" id="lang-sel">
+    <button id="lbtn-en" onclick="setLang('en')">EN</button>
+    <button id="lbtn-es" onclick="setLang('es')">ES</button>
+    <button id="lbtn-pt" onclick="setLang('pt')">PT</button>
+  </div>
+  <button class="nav-cta" id="nav-cta" onclick="openModal()">—</button>
+</nav>
+<div class="wave-rule"><svg viewBox="0 0 800 10" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 5 Q100 0 200 5 Q300 10 400 5 Q500 0 600 5 Q700 10 800 5" stroke="#F5D000" stroke-width="2.5"/></svg></div>
+<a href="reconnect.html" class="reconnect-nav" id="reconnect-link">i have my number → reconnect my apps</a>
+
+<!-- EARLY ACCESS BANNER -->
+<div class="early-banner" id="earlyBanner" style="display:none">
+  <span class="early-badge" id="early-badge">Early Access</span>
+  <div class="early-discount">30% OFF</div>
+  <div class="early-timer">
+    <div class="timer-unit"><span id="cd-days">30</span><small id="cd-days-lbl">days</small></div>
+    <div class="timer-sep">:</div>
+    <div class="timer-unit"><span id="cd-hours">00</span><small id="cd-hrs-lbl">hrs</small></div>
+    <div class="timer-sep">:</div>
+    <div class="timer-unit"><span id="cd-mins">00</span><small id="cd-min-lbl">min</small></div>
+    <div class="timer-sep">:</div>
+    <div class="timer-unit"><span id="cd-secs">00</span><small id="cd-sec-lbl">sec</small></div>
+  </div>
+  <button onclick="openModal()" class="early-cta" id="early-cta">Claim discount →</button>
+</div>
+
+<section class="hero">
+  <div class="hero-top">
+    <div class="hero-eyebrow" id="hero-eyebrow">—</div>
+    <h1 class="hero-h1" id="hero-h1">—</h1>
+    <p class="hero-body" id="hero-body">—</p>
+    <a href="#" class="btn-main" style="max-width:280px;display:inline-block;text-align:center" id="hero-btn1" onclick="openModal(event)">—</a>
+  </div>
+  <div class="hero-img-zone">
+    <div style="width:100%;height:100%;background:linear-gradient(135deg,#2D6A4F 0%,#1A3A2A 100%);display:flex;align-items:center;justify-content:center"><span style='font-family:Space Grotesk,sans-serif;font-size:13px;color:rgba(255,255,255,0.3);letter-spacing:3px;text-transform:uppercase'>YOUR PHOTO HERE</span></div>
+  </div>
+</section>
+
+<div class="wave-rule wave-rule-ink"><svg viewBox="0 0 800 10" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 5 Q100 0 200 5 Q300 10 400 5 Q500 0 600 5 Q700 10 800 5" stroke="#F5D000" stroke-width="2"/></svg></div>
+
+<section class="how">
+  <div class="section-eyebrow" id="how-eyebrow">—</div>
+  <h2 class="how-h2" id="how-h2">—</h2>
+  <div class="step"><div class="step-num">01</div><div class="step-content"><h3 id="s1t">—</h3><p id="s1b">—</p></div></div>
+  <div class="step"><div class="step-num">02</div><div class="step-content"><h3 id="s2t">—</h3><p id="s2b">—</p></div></div>
+  <div class="step"><div class="step-num">03</div><div class="step-content"><h3 id="s3t">—</h3><p id="s3b">—</p></div></div>
+</section>
+
+<div class="photo-strip">
+  <div class="strip-photo" style="background:#2D6A4F"></div>
+  <div class="strip-divider"></div>
+  <div class="strip-photo" style="background:#1A3A2A"></div>
+  <div class="strip-divider"></div>
+  <div class="strip-photo" style="background:#74C2E1"></div>
+</div>
+
+<section class="features">
+  <h2 class="features-h2" id="feat-h2">—</h2>
+  <div class="feature-grid" id="feat-grid"></div>
+</section>
+
+<!-- THE RECEIPT -->
+<section class="receipt-section">
+  <span class="receipt-eyebrow" id="receipt-eyebrow">—</span>
+  <h2 class="receipt-h2" id="receipt-h2">—</h2>
+
+  <div class="receipt-inputs">
+    <div class="receipt-field">
+      <label class="receipt-label" id="lbl-years">—</label>
+      <div class="years-stepper">
+        <button onclick="changeYears(-1)">−</button>
+        <span id="years-display">3</span>
+        <button onclick="changeYears(1)">+</button>
+      </div>
+    </div>
+    <div class="receipt-field">
+      <label class="receipt-label" id="lbl-carrier">—</label>
+      <select class="receipt-select" id="carrier-select" onchange="updateReceipt()">
+        <option value="299">Telcel</option>
+        <option value="249">AT&T</option>
+        <option value="229">Movistar</option>
+        <option value="149">Bait</option>
+        <option value="199">Otro</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="receipt">
+    <div class="receipt-title" id="receipt-title">—</div>
+    <div class="receipt-row total">
+      <span id="r-total-label">—</span>
+      <span class="receipt-amount" id="r-total">—</span>
+    </div>
+    <div class="receipt-row anchor">
+      <span>Anchor</span>
+      <span class="receipt-amount" id="r-anchor">—</span>
+    </div>
+    <div class="receipt-note" id="receipt-note">—</div>
+  </div>
+</section>
+
+<section class="pricing">
+  <span class="pricing-eyebrow" id="pricing-eyebrow">—</span>
+  <h2 class="pricing-h2" id="pricing-h2">—</h2>
+  <div id="plans-container"></div>
+</section>
+
+<div class="photo-strip" style="height:200px;border:none;border-top:2px solid var(--ink)">
+  <div class="strip-photo" style="flex:1;background:#2D6A4F"></div>
+  <div class="strip-divider"></div>
+  <div class="strip-photo" style="flex:1;background:#F4A228"></div>
+</div>
+
+<section class="testimonials">
+  <h2 class="testimonials-h2" id="test-h2">—</h2>
+  <div class="testimonial-card">
+    <div class="test-portrait" style="background:var(--leaf);display:flex;align-items:center;justify-content:center"><span style="font-family:Space Grotesk,sans-serif;font-weight:700;font-size:20px;color:white">S</span></div>
+    <div class="test-body"><p id="t1q">—</p><div class="test-name" id="t1n">—</div></div>
+  </div>
+  <div class="testimonial-card">
+    <div class="test-portrait" style="background:var(--forest);display:flex;align-items:center;justify-content:center"><span style="font-family:Space Grotesk,sans-serif;font-weight:700;font-size:20px;color:white">R</span></div>
+    <div class="test-body"><p id="t2q">—</p><div class="test-name" id="t2n">—</div></div>
+  </div>
+</section>
+
+<section class="cta-block">
+  <h2 class="cta-h2" id="cta-h2">—</h2>
+  <p class="cta-sub" id="cta-sub">—</p>
+  <a href="#" class="btn-main" id="cta-btn1" onclick="openModal(event)">—</a>
+  <a href="tel:+16203830333" class="btn-ghost" id="cta-btn2">—</a>
+</section>
+
+<footer>
+  <div class="footer-mark" style="display:flex;align-items:center;gap:7px;justify-content:center"><svg width="13" height="15" viewBox="0 0 16 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="8" cy="4" r="2.5" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="6.5" x2="8" y2="16" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/><line x1="4.5" y1="7" x2="11.5" y2="7" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/><path d="M2 12 Q8 17 14 12" stroke="currentColor" stroke-width="1.5" fill="none"/><line x1="2" y1="12" x2="2" y2="14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/><line x1="14" y1="12" x2="14" y2="14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>Anchor</div>
+  <div class="footer-tagline" id="footer-tagline">—</div>
+  <div class="footer-legal" id="footer-legal">—</div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeIfOverlay(event)">
+  <div class="modal-sheet">
+    <button class="modal-close-btn" onclick="closeModal()">✕ close</button>
+    <div class="modal-title" id="modal-title">—</div>
+    <div class="modal-sub-text" id="modal-sub">—</div>
+    <form id="mlForm" action="https://formspree.io/f/xwvdqnqw" method="POST" onsubmit="submitForm(event)">
+      <div class="field-group"><label class="field-label" id="lbl-name">—</label><input class="field-input" type="text" name="name" required></div>
+      <div class="field-group"><label class="field-label" id="lbl-contact">—</label><input class="field-input" type="text" name="contact" required></div>
+      <div class="field-group"><label class="field-label" id="lbl-plan">—</label><select class="field-input" name="plan" id="plan-select"></select></div>
+      <button type="submit" class="btn-main" id="modal-btn" style="border:none;margin-top:8px">—</button>
+    </form>
+    <div class="success-state" id="successState">
+      <span class="success-icon">✓</span>
+      <h3 id="success-title">—</h3>
+      <p id="success-body">—</p>
+      <a href="reconnect.html" class="reconnect-modal" id="reconnect-link-modal">reconnect my apps →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+let _forcedLang = null;
+let _currentCountry = null;
+
+const LOCALE_DATA = {
+  MX: { lang:'es', currency:'MXN', symbol:'$', internet_users:'96M', internet_pct:'75%', mobile_users:'88M', savings:'$500+', operators:'Telcel · AT&T · Movistar · Bait', prices:{digital:449,family:1199,familyplus:1499,business:499}, flag:'🇲🇽' },
+  CO: { lang:'es', currency:'COP', symbol:'$', internet_users:'38M', internet_pct:'73%', mobile_users:'35M', savings:'$60,000+', operators:'Claro · Movistar · Tigo · WOM', prices:{digital:23900,family:94900,familyplus:119900}, flag:'🇨🇴' },
+  AR: { lang:'es', currency:'ARS', symbol:'$', internet_users:'38M', internet_pct:'83%', mobile_users:'36M', savings:'$4,000+', operators:'Personal · Claro · Movistar', prices:{digital:3599,family:14399,familyplus:17999}, flag:'🇦🇷' },
+  CL: { lang:'es', currency:'CLP', symbol:'$', internet_users:'16M', internet_pct:'82%', mobile_users:'15M', savings:'$8,000+', operators:'Entel · Movistar · Claro · WOM', prices:{digital:5990,family:23990,familyplus:29990}, flag:'🇨🇱' },
+  PE: { lang:'es', currency:'PEN', symbol:'S/', internet_users:'24M', internet_pct:'71%', mobile_users:'22M', savings:'S/40+', operators:'Movistar · Claro · Entel · Bitel', prices:{digital:34,family:129,familyplus:164}, flag:'🇵🇪' },
+  BR: { lang:'pt', currency:'BRL', symbol:'R$', internet_users:'165M', internet_pct:'77%', mobile_users:'158M', savings:'R$90+', operators:'Vivo · Claro · TIM · Oi', prices:{digital:59,family:219,familyplus:279}, flag:'🇧🇷' },
+  PT: { lang:'pt', currency:'EUR', symbol:'€', internet_users:'8M', internet_pct:'80%', mobile_users:'7.5M', savings:'€20+', operators:'NOS · MEO · Vodafone · NOWO', prices:{digital:9.99,family:34.99,familyplus:44.99}, flag:'🇵🇹' },
+  ES: { lang:'es', currency:'EUR', symbol:'€', internet_users:'43M', internet_pct:'93%', mobile_users:'41M', savings:'€20+', operators:'Movistar · Vodafone · Orange · MásMóvil', prices:{digital:9.99,family:34.99,familyplus:44.99}, flag:'🇪🇸' },
+  US: { lang:'en', currency:'USD', symbol:'$', internet_users:'310M', internet_pct:'92%', mobile_users:'295M', savings:'$20+', operators:'AT&T · Verizon · T-Mobile · Mint', prices:{digital:9.99,family:34.99,familyplus:44.99}, flag:'🇺🇸' },
+  CA: { lang:'en', currency:'CAD', symbol:'CA$', internet_users:'35M', internet_pct:'93%', mobile_users:'33M', savings:'CA$25+', operators:'Bell · Rogers · Telus · Freedom', prices:{digital:12.99,family:44.99,familyplus:54.99}, flag:'🇨🇦' },
+  GB: { lang:'en', currency:'GBP', symbol:'£', internet_users:'57M', internet_pct:'96%', mobile_users:'55M', savings:'£15+', operators:'EE · O2 · Vodafone · Three', prices:{digital:8.99,family:29.99,familyplus:39.99}, flag:'🇬🇧' },
+  AU: { lang:'en', currency:'AUD', symbol:'A$', internet_users:'22M', internet_pct:'88%', mobile_users:'21M', savings:'A$20+', operators:'Telstra · Optus · Vodafone · Boost', prices:{digital:14.99,family:54.99,familyplus:69.99}, flag:'🇦🇺' },
+  DEFAULT: { lang:'en', currency:'USD', symbol:'$', internet_users:'5B', internet_pct:'67%', mobile_users:'4.3B', savings:'$20+', operators:'Any carrier · Any country', prices:{digital:9.99,family:34.99,familyplus:44.99}, flag:'🌍' }
+};
+
+const T = {
+  es: {
+    nav_cta:'Reservar número',
+    hero_eyebrow:'Tu número permanente de teléfono',
+    hero_h1:'Un número.\n<em>Cualquier internet.</em>\nPara siempre.',
+    hero_body:'Sin SIM. Sin operadora. Sin mensualidad. Paga una vez — tuyo para siempre. Funciona en cualquier dispositivo con internet.',
+    hero_btn1:'Reserva tu número →',
+    how_eyebrow:'Cómo funciona',
+    how_h2:'Anchor decide.\nTú confirmas.',
+    s1t:'Descarga y abre', s1b:'Anchor detecta tu configuración automáticamente — software o hardware. Sin conocimiento técnico.',
+    s2t:'Confirma tu número', s2b:'Te mostramos la mejor opción. Tú tocas sí. Listo. Tu número en menos de 2 minutos.',
+    s3t:'Reconecta todo', s3b:'WhatsApp, bancos, Uber, Signal — Anchor los reconecta automáticamente. Un número. Todas las apps.',
+    feat_h2:'Todo incluido.\nNada extra.',
+    feats:[['🌐','Cualquier internet','WiFi, datos, punto de acceso. Si hay internet, tu número funciona.'],['♾️','Sin vencimiento','Paga una vez. Guarda para siempre. Sin renovaciones.'],['👨‍👩‍👧','Líneas familiares','Una línea colectiva. Sub-líneas individuales por miembro.'],['🔄','Auto-reconexión','Todas tus apps se reconectan automáticamente.'],['📱','Cualquier dispositivo','Teléfono, tablet, smart TV, auto conectado. El mismo número.'],['🔒','Sin operadora','Tú eres dueño del número. Ninguna operadora puede cortarte.']],
+    stats_eyebrow:'Tu país. Tus datos.',
+    stats_h2:'Por qué Anchor tiene sentido aquí',
+    stat_labels:['Personas con internet','Penetración móvil','Usuarios móviles','Lo que ahorras al año'],
+    ops_eyebrow:'Ya no las necesitas',
+    pricing_eyebrow:'Precios',
+    pricing_h2:'Un pago.\nElige tu plan.',
+    plan_names:{digital:'Anchor Digital',family:'Anchor Familiar',familyplus:'Anchor Familia Plus',business:'Anchor Business'},
+    plan_descs:{digital:'App + número nuevo · 1 dispositivo · Para siempre',family:'Línea colectiva + 2 sub-líneas · 3 dispositivos',familyplus:'Línea colectiva + 4 sub-líneas · 5 dispositivos',business:'Multi-línea empresarial · Hasta 10 dispositivos · Mensual'},
+    test_h2:'Personas que cambiaron',
+    t1q:'"Viajo por trabajo. Anchor significó que conservé mi número en tres países, dos SIMs y un teléfono perdido."',
+    t1n:'Sarah M. · Nómada digital',
+    t2q:'"Toda mi familia en México comparte un número. Todos timbran. Nunca perdemos una llamada."',
+    t2n:'Roberto V. · Plan Familiar',
+    cta_h2:'Tu número.\nDesde hoy.',
+    cta_sub:'Un pago. Sin vencimiento. Cualquier internet. Cualquier dispositivo.',
+    cta_btn1:'Reserva tu número',
+    cta_btn2:'Llámanos: +1 620 383 0333',
+    footer_tagline:'Free. And mine.',
+    modal_title:'Reserva tu número',
+    modal_sub:'Un pago · Gratis para siempre después',
+    lbl_name:'Tu nombre',
+    lbl_contact:'Email o WhatsApp',
+    lbl_plan:'Elige tu plan',
+    modal_btn:'Reservar ahora →',
+    reconnect_link:'ya tengo mi número → reconectar mis apps',
+    reconnect_modal:'reconectar mis apps →',
+    success_title:'Estás en la lista.',
+    success_body:'Te avisamos cuando tu número esté listo.',
+    early_badge:'Acceso Anticipado',
+    early_cta:'Obtener descuento →',
+    early_days:'días', early_hrs:'hrs', early_min:'min', early_sec:'seg',
+    footer_legal:'© 2026 · Todos los derechos reservados · <a href="#">Privacidad</a> · <a href="#">Términos</a><br>WhatsApp® Meta Platforms, Inc. Uber® Uber Technologies, Inc. Las operadoras mencionadas son marcas registradas de sus dueños. Anchor no tiene afiliación con ninguna de estas empresas.'
+  },
+  pt: {
+    nav_cta:'Reservar número',
+    hero_eyebrow:'Seu número permanente de telefone',
+    hero_h1:'Um número.\n<em>Qualquer internet.</em>\nPara sempre.',
+    hero_body:'Sem SIM. Sem operadora. Sem mensalidade. Pague uma vez — seu para sempre. Funciona em qualquer dispositivo com internet.',
+    hero_btn1:'Reserve seu número →',
+    how_eyebrow:'Como funciona',
+    how_h2:'Anchor decide.\nVocê confirma.',
+    s1t:'Baixe e abra', s1b:'Anchor detecta sua configuração automaticamente — software ou hardware. Sem conhecimento técnico.',
+    s2t:'Confirme seu número', s2b:'Mostramos a melhor opção. Você toca em sim. Pronto. Seu número em menos de 2 minutos.',
+    s3t:'Reconecte tudo', s3b:'WhatsApp, bancos, Uber, Signal — Anchor reconecta automaticamente. Um número. Todos os apps.',
+    feat_h2:'Tudo incluído.\nNada extra.',
+    feats:[['🌐','Qualquer internet','Wi-Fi, dados, hotspot. Se há internet, seu número funciona.'],['♾️','Sem vencimento','Pague uma vez. Guarde para sempre. Sem renovações.'],['👨‍👩‍👧','Linhas familiares','Uma linha coletiva. Sub-linhas individuais por membro.'],['🔄','Auto-reconexão','Todos os seus apps se reconectam automaticamente.'],['📱','Qualquer dispositivo','Celular, tablet, smart TV, carro conectado. O mesmo número.'],['🔒','Sem operadora','Você é dono do número. Nenhuma operadora pode te cortar.']],
+    stats_eyebrow:'Seu país. Seus dados.',
+    stats_h2:'Por que Anchor faz sentido aqui',
+    stat_labels:['Pessoas com internet','Penetração móvel','Usuários móveis','O que você economiza por ano'],
+    ops_eyebrow:'Você não precisa mais delas',
+    pricing_eyebrow:'Preços',
+    pricing_h2:'Um pagamento.\nEscolha seu plano.',
+    plan_names:{digital:'Anchor Digital',family:'Anchor Familiar',familyplus:'Anchor Família Plus',business:'Anchor Business'},
+    plan_descs:{digital:'App + novo número · 1 dispositivo · Para sempre',family:'Linha coletiva + 2 sub-linhas · 3 dispositivos',familyplus:'Linha coletiva + 4 sub-linhas · 5 dispositivos',business:'Multi-linha empresarial · Até 10 dispositivos · Mensal'},
+    test_h2:'Pessoas que mudaram',
+    t1q:'"Viajo a trabalho. Com Anchor mantive meu número em três países, duas trocas de SIM e um celular perdido."',
+    t1n:'Sarah M. · Nômade digital',
+    t2q:'"Toda a minha família no Brasil compartilha um número. Todos tocam. Nunca perdemos uma chamada."',
+    t2n:'Roberto V. · Plano Familiar',
+    cta_h2:'Seu número.\nA partir de hoje.',
+    cta_sub:'Um pagamento. Sem vencimento. Qualquer internet. Qualquer dispositivo.',
+    cta_btn1:'Reserve seu número',
+    cta_btn2:'Ligue: +1 620 383 0333',
+    footer_tagline:'Free. And mine.',
+    modal_title:'Reserve seu número',
+    modal_sub:'Um pagamento · Grátis para sempre depois',
+    lbl_name:'Seu nome',
+    lbl_contact:'E-mail ou WhatsApp',
+    lbl_plan:'Escolha seu plano',
+    modal_btn:'Reservar agora →',
+    reconnect_link:'já tenho meu número → reconectar meus apps',
+    reconnect_modal:'reconectar meus apps →',
+    success_title:'Você está na lista.',
+    success_body:'Avisaremos quando seu número estiver pronto.',
+    early_badge:'Acesso Antecipado',
+    early_cta:'Obter desconto →',
+    early_days:'dias', early_hrs:'hrs', early_min:'min', early_sec:'seg',
+    footer_legal:'© 2026 · Todos os direitos reservados · <a href="#">Privacidade</a> · <a href="#">Termos</a><br>WhatsApp® Meta Platforms, Inc. Uber® Uber Technologies, Inc. As operadoras mencionadas são marcas registradas de seus proprietários. Anchor não tem afiliação com nenhuma dessas empresas.'
+  },
+  en: {
+    nav_cta:'Get your number',
+    hero_eyebrow:'Your permanent phone number',
+    hero_h1:'One number.\n<em>Any internet.</em>\nForever.',
+    hero_body:'No SIM. No carrier. No monthly fee. Pay once — yours for life. Works on every device with internet.',
+    hero_btn1:'Reserve your number →',
+    how_eyebrow:'How it works',
+    how_h2:'Anchor decides.\nYou confirm.',
+    s1t:'Download & open', s1b:'Anchor detects your setup automatically — software or hardware. No technical knowledge needed.',
+    s2t:'Confirm your number', s2b:'We show you the best option. You tap yes. Done. Your number live in under 2 minutes.',
+    s3t:'Reconnect everything', s3b:'WhatsApp, banking, Uber, Signal — Anchor reconnects them automatically. One number. All apps.',
+    feat_h2:'Everything included.\nNothing extra.',
+    feats:[['🌐','Any internet','WiFi, mobile data, hotspot. If there is internet, your number works.'],['♾️','No expiry','Pay once. Keep forever. No renewals, no surprises.'],['👨‍👩‍👧','Family lines','One collective number. Individual sub-lines for each member.'],['🔄','Auto-reconnect','All your apps reconnect automatically.'],['📱','Any device','Phone, tablet, smart TV, connected car. Same number.'],['🔒','No carrier','You own the number. No carrier can cut you off. Ever.']],
+    stats_eyebrow:'Your country. Your data.',
+    stats_h2:'Why Anchor makes sense here',
+    stat_labels:['People with internet','Mobile penetration','Mobile users','What you save per year'],
+    ops_eyebrow:'You no longer need them',
+    pricing_eyebrow:'Pricing',
+    pricing_h2:'One payment.\nChoose your plan.',
+    plan_names:{digital:'Anchor Digital',family:'Anchor Family',familyplus:'Anchor Family Plus',business:'Anchor Business'},
+    plan_descs:{digital:'App + new number · 1 device · Forever',family:'Collective line + 2 sub-lines · 3 devices',familyplus:'Collective line + 4 sub-lines · 5 devices',business:'Business multi-line · Up to 10 devices · Monthly'},
+    test_h2:'People who switched',
+    t1q:'"I travel for work. Anchor meant I kept my number through three countries, two SIM changes, and one lost phone."',
+    t1n:'Sarah M. · Digital nomad · Canada',
+    t2q:'"My whole family shares one number. Everyone rings. We never miss a call."',
+    t2n:'Roberto V. · Family plan',
+    cta_h2:'Your number.\nStarting today.',
+    cta_sub:'One payment. No expiry. Any internet. Any device.',
+    cta_btn1:'Reserve your number',
+    cta_btn2:'Call us: +1 620 383 0333',
+    footer_tagline:'Free. And mine.',
+    modal_title:'Reserve your number',
+    modal_sub:'One payment · Free forever after',
+    lbl_name:'Your name',
+    lbl_contact:'Email or WhatsApp',
+    lbl_plan:'Choose your plan',
+    modal_btn:'Reserve now →',
+    reconnect_link:'i have my number → reconnect my apps',
+    reconnect_modal:'reconnect my apps →',
+    success_title:'You are on the list.',
+    success_body:'We will reach out as soon as your number is ready.',
+    early_badge:'Early Access',
+    early_cta:'Claim discount →',
+    early_days:'days', early_hrs:'hrs', early_min:'min', early_sec:'sec',
+    footer_legal:'© 2026 · All rights reserved · <a href="#">Privacy Policy</a> · <a href="#">Terms of Use</a><br>WhatsApp® is a registered trademark of Meta Platforms, Inc. Uber® is a registered trademark of Uber Technologies, Inc. All mentioned carriers are trademarks of their respective owners. Anchor has no affiliation with any of these companies.'
+  }
+};
+
+function fmtPrice(symbol, amount, currency) {
+  if (['MXN','COP','ARS','CLP'].includes(currency)) return symbol + amount.toLocaleString();
+  return symbol + amount.toFixed(2);
+}
+
+function detectCountry() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const lang = (navigator.language || navigator.languages[0] || 'en').toLowerCase();
+    
+    const tzMap = {
+      'America/Mexico_City':'MX','America/Monterrey':'MX','America/Merida':'MX',
+      'America/Tijuana':'MX','America/Cancun':'MX','America/Chihuahua':'MX',
+      'America/Bogota':'CO','America/Lima':'PE','America/Santiago':'CL',
+      'America/Argentina/Buenos_Aires':'AR','America/Caracas':'VE',
+      'America/Sao_Paulo':'BR','America/Manaus':'BR','America/Belem':'BR',
+      'America/Fortaleza':'BR','America/Recife':'BR','America/Bahia':'BR',
+      'Europe/Lisbon':'PT','Atlantic/Azores':'PT',
+      'Europe/Madrid':'ES','Africa/Ceuta':'ES',
+      'America/New_York':'US','America/Chicago':'US','America/Denver':'US',
+      'America/Los_Angeles':'US','America/Phoenix':'US','America/Anchorage':'US',
+      'America/Honolulu':'US','America/Toronto':'CA','America/Vancouver':'CA',
+      'America/Winnipeg':'CA','America/Halifax':'CA','America/Edmonton':'CA',
+      'Europe/London':'GB','Australia/Sydney':'AU','Australia/Melbourne':'AU',
+      'Australia/Brisbane':'AU','Australia/Perth':'AU'
+    };
+    
+    if (tzMap[tz]) return Promise.resolve(tzMap[tz]);
+    
+    if (lang.startsWith('pt-br') || lang === 'pt') return Promise.resolve('BR');
+    if (lang.startsWith('pt')) return Promise.resolve('PT');
+    if (lang.startsWith('es-mx')) return Promise.resolve('MX');
+    if (lang.startsWith('es-co')) return Promise.resolve('CO');
+    if (lang.startsWith('es-ar')) return Promise.resolve('AR');
+    if (lang.startsWith('es-cl')) return Promise.resolve('CL');
+    if (lang.startsWith('es-pe')) return Promise.resolve('PE');
+    if (lang.startsWith('es')) return Promise.resolve('MX');
+    if (lang.startsWith('en-gb')) return Promise.resolve('GB');
+    if (lang.startsWith('en-au')) return Promise.resolve('AU');
+    if (lang.startsWith('en-ca')) return Promise.resolve('CA');
+    
+    return Promise.resolve('DEFAULT');
+  } catch(e) {
+    return Promise.resolve('DEFAULT');
+  }
+}
+
+function safeSet(id, value, prop='textContent') {
+  const el = document.getElementById(id);
+  if (el) el[prop] = value;
+}
+
+function safeSetHTML(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = value;
+}
+
+function renderPage(country) {
+  const loc = LOCALE_DATA[country] || LOCALE_DATA.DEFAULT;
+  const activeLang = _forcedLang || loc.lang;
+  const t = T[activeLang] || T.en;
+
+  document.documentElement.lang = activeLang;
+  document.getElementById('nav-cta').textContent = t.nav_cta;
+  document.getElementById('hero-eyebrow').textContent = t.hero_eyebrow;
+  document.getElementById('hero-h1').innerHTML = t.hero_h1.replace(/\n/g,'<br>');
+  document.getElementById('hero-body').textContent = t.hero_body;
+  document.getElementById('hero-btn1').textContent = t.hero_btn1;
+
+  document.getElementById('how-eyebrow').textContent = t.how_eyebrow;
+  document.getElementById('how-h2').innerHTML = t.how_h2.replace(/\n/g,'<br>');
+  document.getElementById('s1t').textContent = t.s1t;
+  document.getElementById('s1b').textContent = t.s1b;
+  document.getElementById('s2t').textContent = t.s2t;
+  document.getElementById('s2b').textContent = t.s2b;
+  document.getElementById('s3t').textContent = t.s3t;
+  document.getElementById('s3b').textContent = t.s3b;
+
+  document.getElementById('feat-h2').innerHTML = t.feat_h2.replace(/\n/g,'<br>');
+  document.getElementById('feat-grid').innerHTML = t.feats.map(f=>`
+    <div class="feature-cell">
+      <span class="feature-icon">${f[0]}</span>
+      <div class="feature-title">${f[1]}</div>
+      <p class="feature-desc">${f[2]}</p>
+    </div>`).join('');
+
+  // Stat bar
+
+
+  // Local stats section (receipt section)
+  const seEl = document.getElementById('stats-eyebrow');
+  const shEl = document.getElementById('stats-h2');
+  const sgEl = document.getElementById('stats-grid');
+  const oeEl = document.getElementById('ops-eyebrow');
+  const otEl = document.getElementById('ops-text');
+  if (seEl) seEl.textContent = loc.flag + ' ' + t.stats_eyebrow;
+  if (shEl) shEl.textContent = t.stats_h2;
+  if (sgEl) {
+    const statsData = [loc.internet_users, loc.internet_pct, loc.mobile_users, loc.savings];
+    sgEl.innerHTML = statsData.map((v,i)=>`
+      <div class="stat-cell">
+        <div class="stat-cell-num">${v}</div>
+        <div class="stat-cell-label">${t.stat_labels[i]}</div>
+      </div>`).join('');
+  }
+  if (oeEl) oeEl.textContent = t.ops_eyebrow;
+  if (otEl) otEl.textContent = loc.operators;
+
+  // Pricing
+  document.getElementById('pricing-eyebrow').textContent = t.pricing_eyebrow;
+  document.getElementById('pricing-h2').innerHTML = t.pricing_h2.replace(/\n/g,'<br>');
+  const allPlanKeys = ['digital','family','familyplus','business'];
+  const planKeys = allPlanKeys.filter(k => loc.prices[k] != null);
+  const moSuffix = {es:'/mes',pt:'/mês',en:'/mo'}[lang] || '/mo';
+  document.getElementById('plans-container').innerHTML = planKeys.map((k,i)=>`
+    <div class="plan-card ${i===0?'featured':''}" onclick="openModal()">
+      <div class="plan-price">${fmtPrice(loc.symbol,loc.prices[k],loc.currency)}${k==='business'?`<small>${moSuffix}</small>`:''}<small>${loc.currency}</small></div>
+      <div class="plan-info"><h3>${t.plan_names[k]}</h3><p>${t.plan_descs[k]}</p></div>
+      <div class="plan-arrow">→</div>
+    </div>`).join('');
+
+  // Testimonials
+  document.getElementById('test-h2').textContent = t.test_h2;
+  document.getElementById('t1q').textContent = t.t1q;
+  document.getElementById('t1n').textContent = t.t1n;
+  document.getElementById('t2q').textContent = t.t2q;
+  document.getElementById('t2n').textContent = t.t2n;
+
+  // CTA
+  document.getElementById('cta-h2').innerHTML = t.cta_h2.replace(/\n/g,'<br>');
+  document.getElementById('cta-sub').textContent = t.cta_sub;
+  document.getElementById('cta-btn1').textContent = t.cta_btn1;
+  document.getElementById('cta-btn2').textContent = t.cta_btn2;
+
+  // Footer
+  // Early Access banner text
+  const setEarly = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  setEarly('early-badge', t.early_badge);
+  setEarly('early-cta', t.early_cta);
+  setEarly('cd-days-lbl', t.early_days);
+  setEarly('cd-hrs-lbl', t.early_hrs);
+  setEarly('cd-min-lbl', t.early_min);
+  setEarly('cd-sec-lbl', t.early_sec);
+
+  document.getElementById('footer-tagline').textContent = t.footer_tagline;
+  document.getElementById('footer-legal').innerHTML = t.footer_legal;
+
+  // Modal
+  document.getElementById('modal-title').textContent = t.modal_title;
+  document.getElementById('modal-sub').textContent = t.modal_sub;
+  document.getElementById('lbl-name').textContent = t.lbl_name;
+  document.getElementById('lbl-contact').textContent = t.lbl_contact;
+  document.getElementById('lbl-plan').textContent = t.lbl_plan;
+  document.getElementById('modal-btn').textContent = t.modal_btn;
+  document.getElementById('success-title').textContent = t.success_title;
+  document.getElementById('success-body').textContent = t.success_body;
+  const rl = document.getElementById('reconnect-link'); if (rl) rl.textContent = t.reconnect_link;
+  const rlm = document.getElementById('reconnect-link-modal'); if (rlm) rlm.textContent = t.reconnect_modal;
+  document.getElementById('plan-select').innerHTML = planKeys.map(k=>
+    `<option value="${k}">${t.plan_names[k]} — ${fmtPrice(loc.symbol,loc.prices[k],loc.currency)}${k==='business'?moSuffix:' '+loc.currency}</option>`).join('');
+}
+
+function openModal(e) {
+  if (e) e.preventDefault();
+  document.getElementById('modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+function closeIfOverlay(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+function submitForm(e) {
+  e.preventDefault();
+  const form = document.getElementById('mlForm');
+  const btn = document.getElementById('modal-btn');
+  const orig = btn.textContent;
+  btn.disabled = true;
+  fetch(form.action, {
+    method:'POST', body:new FormData(form), headers:{'Accept':'application/json'}
+  }).then(()=>{
+    form.style.display='none';
+    document.getElementById('successState').style.display='block';
+  }).catch(()=>{ btn.textContent=orig; btn.disabled=false; });
+}
+
+
+// ─── RECEIPT LOGIC ───────────────────────────────────────────────────────────
+let currentLoc = null;
+let currentT = null;
+
+let receiptYears = 3;
+
+function changeYears(delta) {
+  receiptYears = Math.max(1, Math.min(30, receiptYears + delta));
+  const el = document.getElementById('years-display');
+  if (el) el.textContent = receiptYears;
+  updateReceipt();
+}
+
+function updateReceipt() {
+  if (!currentLoc) return;
+  const sym = currentLoc.symbol;
+  const cur = currentLoc.currency;
+  const carrierEl = document.getElementById('carrier-select');
+  const monthly = carrierEl ? parseFloat(carrierEl.value) : 299;
+  const total = monthly * 12 * receiptYears;
+  const anchorPrice = currentLoc.prices.digital;
+
+  const fmt = (n) => {
+    if (['MXN','COP','ARS','CLP'].includes(cur)) return sym + Math.round(n).toLocaleString();
+    return sym + n.toFixed(2);
+  };
+
+  const totalEl = document.getElementById('r-total');
+  const anchorEl = document.getElementById('r-anchor');
+  if (totalEl) totalEl.textContent = fmt(total);
+  if (anchorEl) anchorEl.textContent = fmt(anchorPrice) + ' once';
+}
+
+function setReceiptText(loc, t) {
+  currentLoc = loc;
+  currentT = t;
+  
+  const texts = {
+    es: {
+      eyebrow: 'Lo que le has pagado a tu operadora',
+      h2: '¿Cuántos años llevas pagando cada mes?',
+      lbl_years: 'Años con operadora',
+      lbl_carrier: 'Mi operadora era',
+      title: 'CUENTA DE TU OPERADORA',
+      monthly: 'Plan mensual promedio',
+      annual: 'Lo que pagas al año',
+      total: 'Total pagado',
+      note: 'Anchor: un solo pago. Nunca más.'
+    },
+    pt: {
+      eyebrow: 'O que você pagou à sua operadora',
+      h2: 'Há quantos anos você paga todo mês?',
+      lbl_years: 'Anos com operadora',
+      lbl_carrier: 'Minha operadora era',
+      title: 'CONTA DA SUA OPERADORA',
+      monthly: 'Plano mensal médio',
+      annual: 'O que você paga por ano',
+      total: 'Total pago',
+      note: 'Anchor: um único pagamento. Nunca mais.'
+    },
+    en: {
+      eyebrow: 'What you have paid your carrier',
+      h2: 'How many years have you been paying a monthly carrier bill?',
+      lbl_years: 'Years with carrier',
+      lbl_carrier: 'My carrier was',
+      title: "YOUR CARRIER'S BILL",
+      monthly: 'Average monthly plan',
+      annual: 'What you pay per year',
+      total: 'Total paid',
+      note: 'Anchor: one payment. Never again.'
+    }
+  };
+  
+  const rx = texts[loc.lang] || texts.en;
+  const safe = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+  safe('receipt-eyebrow', rx.eyebrow);
+  safe('receipt-h2', rx.h2);
+  safe('lbl-years', rx.lbl_years);
+  safe('lbl-carrier', rx.lbl_carrier);
+  safe('receipt-title', rx.title);
+  safe('r-total-label', rx.total);
+  safe('receipt-note', rx.note);
+
+  // Populate carrier options based on country
+  const carrierEl = document.getElementById('carrier-select');
+  if (carrierEl) {
+    const carriers = {
+      MX: [{n:'Telcel',v:299},{n:'AT&T',v:249},{n:'Movistar',v:229},{n:'Bait',v:149},{n:'Otro',v:199}],
+      CO: [{n:'Claro',v:35000},{n:'Movistar',v:32000},{n:'Tigo',v:28000},{n:'WOM',v:22000},{n:'Otro',v:25000}],
+      BR: [{n:'Vivo',v:49},{n:'Claro',v:45},{n:'TIM',v:39},{n:'Oi',v:35},{n:'Outro',v:42}],
+      ES: [{n:'Movistar',v:24.99},{n:'Vodafone',v:22.99},{n:'Orange',v:19.99},{n:'MásMóvil',v:14.99},{n:'Otro',v:19.99}],
+      US: [{n:'AT&T',v:29.99},{n:'Verizon',v:34.99},{n:'T-Mobile',v:24.99},{n:'Mint',v:15},{n:'Other',v:24.99}],
+      GB: [{n:'EE',v:19.99},{n:'O2',v:17.99},{n:'Vodafone',v:16.99},{n:'Three',v:14.99},{n:'Other',v:16.99}],
+      DEFAULT: [{n:'My carrier',v:24.99}]
+    };
+    const opts = carriers[Object.keys(carriers).find(k => k === (currentLoc ? Object.keys(LOCALE_DATA).find(c => LOCALE_DATA[c] === currentLoc) : 'DEFAULT')) || 'DEFAULT'] || carriers.DEFAULT;
+    carrierEl.innerHTML = opts.map(o => `<option value="${o.v}">${o.n}</option>`).join('');
+  }
+
+  updateReceipt();
+}
+
+// ─── EARLY ACCESS CONFIG ──────────────────────────────────────────────────────
+// Set EARLY_ACCESS_START to a date string (e.g. '2026-07-01T00:00:00') to activate.
+// Leave as null to keep the banner hidden.
+const EARLY_ACCESS_START  = null;
+const EARLY_ACCESS_END    = '2026-07-29T23:59:59';
+const EARLY_ACCESS_PRICES = { MX: { digital: 314 } }; // MXN — activate with EARLY_ACCESS_START
+// ─────────────────────────────────────────────────────────────────────────────
+
+(function() {
+  const banner = document.getElementById('earlyBanner');
+  if (!banner) return;
+  if (!EARLY_ACCESS_START) return;
+  const START = new Date(EARLY_ACCESS_START).getTime();
+  const END   = new Date(EARLY_ACCESS_END).getTime();
+  const pad = n => String(n).padStart(2, '0');
+  function tick() {
+    const now = Date.now();
+    if (now < START || now > END) { banner.style.display = 'none'; return; }
+    banner.style.display = 'flex';
+    const diff = END - now;
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = pad(v); };
+    set('cd-days', d); set('cd-hours', h); set('cd-mins', m); set('cd-secs', s);
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+
+function setLang(lang) {
+  _forcedLang = lang;
+  localStorage.setItem('an_lang', lang);
+  if (_currentCountry) {
+    renderPage(_currentCountry);
+    const loc = LOCALE_DATA[_currentCountry] || LOCALE_DATA.DEFAULT;
+    setReceiptText(loc, T[lang] || T.en);
+  }
+  document.querySelectorAll('#lang-sel button').forEach(b => b.classList.remove('on'));
+  const btn = document.getElementById('lbtn-' + lang);
+  if (btn) btn.classList.add('on');
+}
+
+const _savedLang = localStorage.getItem('an_lang');
+if (_savedLang && T[_savedLang]) _forcedLang = _savedLang;
+
+detectCountry().then(country => {
+  _currentCountry = country;
+  try {
+    renderPage(country);
+    const loc = LOCALE_DATA[country] || LOCALE_DATA.DEFAULT;
+    const activeLang = _forcedLang || loc.lang;
+    setReceiptText(loc, T[activeLang] || T.en);
+    document.querySelectorAll('#lang-sel button').forEach(b => b.classList.remove('on'));
+    const btn = document.getElementById('lbtn-' + activeLang);
+    if (btn) btn.classList.add('on');
+  } catch(e) {
+    console.error('Render error:', e);
+    try {
+      renderPage('DEFAULT');
+      const loc = LOCALE_DATA['DEFAULT'];
+      setReceiptText(loc, T['en']);
+    } catch(e2) { console.error('Fallback render error:', e2); }
+  }
+});
+</script>
+</body>
+</html>
