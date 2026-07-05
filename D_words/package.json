@@ -1,0 +1,16 @@
+{
+  "name": "d-words",
+  "version": "0.1.0",
+  "private": true,
+  "description": "D words — turns rough task descriptions into structured AI prompts.",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "DRY_RUN=1 node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
