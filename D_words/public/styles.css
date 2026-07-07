@@ -116,6 +116,64 @@ textarea:focus {
   gap: 8px;
 }
 
+.dial-row[hidden] { display: none; }
+
+.send-confirmation {
+  margin-top: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--amber-dark);
+  font-style: normal;
+}
+
+.send-confirmation::before {
+  content: "✓ ";
+  color: var(--amber);
+}
+
+.voice-input-wrap {
+  position: relative;
+}
+
+.voice-input-wrap textarea,
+.voice-input-wrap input {
+  padding-right: 40px;
+}
+
+.mic-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: var(--white);
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(42, 36, 29, 0.08);
+  transition: all 0.15s ease;
+}
+
+.mic-btn:hover {
+  color: var(--amber-dark);
+  background: var(--amber-tint);
+}
+
+.mic-btn.listening {
+  background: var(--amber);
+  color: var(--white);
+  animation: mic-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(193, 127, 62, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(193, 127, 62, 0); }
+}
+
 .dial-label {
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -223,6 +281,7 @@ textarea:focus {
   font-size: 0.9rem;
   line-height: 1.6;
   color: var(--ink);
+  white-space: pre-line;
 }
 
 .error-line {

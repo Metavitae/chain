@@ -58,6 +58,60 @@ async function init() {
   }
 }
 
+const MIC_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
+
+function attachVoiceInput(inputEl) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) return;
+
+  const wrap = document.createElement("div");
+  wrap.className = "voice-input-wrap";
+  inputEl.parentNode.insertBefore(wrap, inputEl);
+  wrap.appendChild(inputEl);
+
+  const micBtn = document.createElement("button");
+  micBtn.type = "button";
+  micBtn.className = "mic-btn";
+  micBtn.setAttribute("aria-label", "Voice input");
+  micBtn.innerHTML = MIC_ICON_SVG;
+  wrap.appendChild(micBtn);
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  let listening = false;
+
+  recognition.addEventListener("result", (event) => {
+    inputEl.value = event.results[0][0].transcript;
+    inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+
+  recognition.addEventListener("end", () => {
+    listening = false;
+    micBtn.classList.remove("listening");
+  });
+
+  recognition.addEventListener("error", () => {
+    listening = false;
+    micBtn.classList.remove("listening");
+  });
+
+  micBtn.addEventListener("click", () => {
+    if (listening) {
+      recognition.stop();
+      return;
+    }
+    try {
+      recognition.start();
+      listening = true;
+      micBtn.classList.add("listening");
+    } catch (err) {
+      /* recognition already active elsewhere on the page — ignore */
+    }
+  });
+}
+
 function showInputError(message) {
   const el = document.getElementById("inputError");
   el.textContent = message;
@@ -106,8 +160,10 @@ function renderClarify(questions) {
   questions.forEach((question, i) => {
     const wrap = document.createElement("div");
     wrap.className = "clarify-item";
-    wrap.innerHTML = `<label for="clarify-${i}">${question}</label><input id="clarify-${i}" data-question="${encodeURIComponent(question)}" />`;
+    const fieldId = `clarify-${i}-${encodeURIComponent(question).replace(/[^a-zA-Z0-9]/g, "").slice(0, 24)}`;
+    wrap.innerHTML = `<label for="${fieldId}">${question}</label><input id="${fieldId}" name="${fieldId}" data-question="${encodeURIComponent(question)}" autocomplete="off" />`;
     list.appendChild(wrap);
+    attachVoiceInput(wrap.querySelector("input"));
   });
 }
 
@@ -139,6 +195,9 @@ async function assembleAndShow(answers) {
   document.getElementById("finalPrompt").textContent = data.finalPrompt;
   document.getElementById("resultModelName").textContent = MODEL_LABELS[targetModel];
   document.getElementById("explainLine").hidden = true;
+  document.getElementById("dialRow").hidden = true;
+  document.getElementById("sendConfirmation").hidden = true;
+  document.getElementById("openDestinationBtn").hidden = true;
   showStep("result");
 
   const newPreferences = { defaultModel: targetModel };
@@ -165,13 +224,62 @@ async function handleExplain() {
   }
 }
 
+const MODEL_DESTINATIONS = {
+  chatgpt: {
+    buildUrl: (prompt) => `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`,
+    initialMessage: (label) => `Copied — click below to open ${label}.`,
+    confirmation: (label) => `Copied — opened ${label} in a new tab, already sent.`,
+  },
+  claude: {
+    buildUrl: (prompt) => `https://claude.ai/new?q=${encodeURIComponent(prompt)}`,
+    initialMessage: (label) => `Copied — click below to open ${label}.`,
+    confirmation: (label) => `Copied — opened ${label} in a new tab. Find the send button there and click it when ready.`,
+  },
+  gemini: {
+    buildUrl: () => "https://gemini.google.com/app",
+    initialMessage: (label) => `Copied — click below to open ${label}, then paste it into the message box there (Ctrl+V) and click the send button.`,
+    confirmation: (label) => `Copied — opened ${label} in a new tab. Paste into the message box there (Ctrl+V), then click the send button.`,
+  },
+  deepseek: {
+    buildUrl: () => "https://chat.deepseek.com/",
+    initialMessage: (label) => `Copied — click below to open ${label}, then paste it into the message box there (Ctrl+V) and click the send button.`,
+    confirmation: (label) => `Copied — opened ${label} in a new tab. Paste into the message box there (Ctrl+V), then click the send button.`,
+  },
+  mistral: {
+    buildUrl: () => "https://chat.mistral.ai/",
+    initialMessage: (label) => `Copied — click below to open ${label}, then paste it into the message box there (Ctrl+V) and click the send button.`,
+    confirmation: (label) => `Copied — opened ${label} in a new tab. Paste into the message box there (Ctrl+V), then click the send button.`,
+  },
+};
+
+function sendToDestination(targetModel, promptText) {
+  navigator.clipboard.writeText(promptText).catch(() => {});
+  const destination = MODEL_DESTINATIONS[targetModel];
+  const label = MODEL_LABELS[targetModel];
+
+  const line = document.getElementById("sendConfirmation");
+  line.textContent = destination.initialMessage(label);
+  line.hidden = false;
+
+  const openBtn = document.getElementById("openDestinationBtn");
+  openBtn.textContent = `Open ${label} now`;
+  openBtn.hidden = false;
+  openBtn.onclick = () => {
+    window.open(destination.buildUrl(promptText), "_blank", "noopener");
+    line.textContent = destination.confirmation(label);
+  };
+}
+
 function handleTargetModelChange() {
   if (!currentCutFields) return;
   const targetModel = selectedTargetModel();
-  document.getElementById("finalPrompt").textContent = buildPrompt(currentCutFields, targetModel);
+  const promptText = buildPrompt(currentCutFields, targetModel);
+  document.getElementById("finalPrompt").textContent = promptText;
   document.getElementById("resultModelName").textContent = MODEL_LABELS[targetModel];
   preferences = { ...preferences, defaultModel: targetModel };
   apiFetch("/api/preferences", { method: "POST", body: JSON.stringify({ defaultModel: targetModel }) }).catch(() => {});
+
+  sendToDestination(targetModel, promptText);
 }
 
 function handleTweak() {
@@ -196,11 +304,16 @@ document.getElementById("copyBtn").addEventListener("click", () => {
   navigator.clipboard.writeText(document.getElementById("finalPrompt").textContent);
 });
 document.getElementById("explainBtn").addEventListener("click", handleExplain);
+document.getElementById("happyBtn").addEventListener("click", () => {
+  document.getElementById("dialRow").hidden = false;
+});
 document
   .getElementById("targetModelGroup")
   .querySelectorAll('input[name="targetModel"]')
   .forEach((input) => input.addEventListener("change", handleTargetModelChange));
 document.getElementById("tweakBtn").addEventListener("click", handleTweak);
 document.getElementById("newBtn").addEventListener("click", handleStartNew);
+
+attachVoiceInput(document.getElementById("rawInput"));
 
 init();

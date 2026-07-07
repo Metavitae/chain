@@ -22,7 +22,7 @@ function dedupe(list) {
 // The cut test: merge clarifying-question answers into the fields, then drop
 // anything — original or answer-derived — that wouldn't change the output.
 function cutTest(fields, answers = {}) {
-  const extraContext = [];
+  const qaLines = [];
   const extraConstraints = [];
 
   for (const question of fields.clarifying_questions || []) {
@@ -31,7 +31,7 @@ function cutTest(fields, answers = {}) {
     if (/\b(constraint|must|require|budget|deadline|only|never|always)\b/i.test(question)) {
       extraConstraints.push(answer);
     } else {
-      extraContext.push(`${question} ${answer}`);
+      qaLines.push(`- ${question}: ${answer}`);
     }
   }
 
@@ -39,7 +39,8 @@ function cutTest(fields, answers = {}) {
     (c) => !isTrivial(c)
   );
   const successCriteria = dedupe(fields.success_criteria || []).filter((c) => !isTrivial(c));
-  const context = dedupe([fields.context, ...extraContext].filter(Boolean)).join(" ");
+  const baseContext = (fields.context || "").trim();
+  const context = [baseContext, dedupe(qaLines).join("\n")].filter(Boolean).join("\n\n");
 
   return {
     task: (fields.task || "").trim(),
@@ -82,27 +83,27 @@ function buildPrompt(cutFields, targetModel) {
 // of the same underlying structure so repeated clicks don't repeat verbatim.
 const EXPLAIN_VARIANTS = [
   (f) => {
-    const lines = [`Here's why your prompt looks the way it does.`, `**${f.task}** is the task, stated in your own words so nothing gets lost in translation.`];
-    if (f.context) lines.push(`I kept "${f.context}" as context because the model can't do this well without knowing that.`);
-    if (f.constraints.length) lines.push(`The constraints (${f.constraints.join("; ")}) are there because leaving them out would let the model wander somewhere you didn't ask for.`);
-    if (f.format) lines.push(`You'll get it back as: ${f.format}.`);
-    if (f.success_criteria.length) lines.push(`It'll count as done when: ${f.success_criteria.join("; ")}.`);
-    return lines.join(" ");
+    const sections = [`Here's why your prompt looks the way it does.`, `Task: ${f.task}`];
+    if (f.context) sections.push(`Context:\n${f.context}`);
+    if (f.constraints.length) sections.push(`Constraints:\n${bulletList(f.constraints)}`);
+    if (f.format) sections.push(`Format: ${f.format}`);
+    if (f.success_criteria.length) sections.push(`Success criteria:\n${bulletList(f.success_criteria)}`);
+    return sections.join("\n\n");
   },
   (f) => {
-    const lines = [`Think of it this way — what would break if a piece were missing?`];
-    if (f.constraints.length) lines.push(`Drop the constraints and you'd likely get a technically fine answer that still misses what you actually needed.`);
-    if (f.context) lines.push(`Drop the context and the model is guessing at things you already told me.`);
-    if (f.format) lines.push(`Drop the format and you'd have to reshape the answer yourself afterward.`);
-    lines.push(`Everything else — the stuff that wouldn't have changed any of that — got cut before it ever made it into the prompt.`);
-    return lines.join(" ");
+    const sections = [`Think of it this way — what would break if a piece were missing?`];
+    if (f.constraints.length) sections.push(`Drop the constraints and you'd likely get a technically fine answer that still misses what you actually needed.\n${bulletList(f.constraints)}`);
+    if (f.context) sections.push(`Drop the context and the model is guessing at things you already told me.\nContext:\n${f.context}`);
+    if (f.format) sections.push(`Drop the format and you'd have to reshape the answer yourself afterward.\nFormat: ${f.format}`);
+    sections.push(`Everything else — the stuff that wouldn't have changed any of that — got cut before it ever made it into the prompt.`);
+    return sections.join("\n\n");
   },
   (f) => {
-    const lines = [`Short version:`, `you asked for "${f.task}"${f.format ? `, as ${f.format.toLowerCase()}` : ""}.`];
-    if (f.constraints.length) lines.push(`It has to respect: ${f.constraints.join(", ")}.`);
-    if (f.success_criteria.length) lines.push(`It's good when: ${f.success_criteria.join(", ")}.`);
-    lines.push(`Nothing else made the cut because nothing else would've changed the answer.`);
-    return lines.join(" ");
+    const sections = [`Short version:`, `You asked for "${f.task}"${f.format ? `, as ${f.format.toLowerCase()}` : ""}.`];
+    if (f.constraints.length) sections.push(`It has to respect:\n${bulletList(f.constraints)}`);
+    if (f.success_criteria.length) sections.push(`It's good when:\n${bulletList(f.success_criteria)}`);
+    sections.push(`Nothing else made the cut because nothing else would've changed the answer.`);
+    return sections.join("\n\n");
   },
 ];
 

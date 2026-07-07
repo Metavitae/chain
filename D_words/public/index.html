@@ -35,7 +35,23 @@
       <section class="step" id="step-result" hidden>
         <p class="prompt-line">Here's your prompt — copy it straight into <span id="resultModelName">ChatGPT</span>.</p>
 
-        <div class="dial-row">
+        <pre class="readout" id="finalPrompt"></pre>
+        <div class="button-row">
+          <button class="modern-btn" id="copyBtn">Copy</button>
+          <button class="modern-btn" id="explainBtn">Walk me through it</button>
+        </div>
+        <p class="explain-line" id="explainLine" hidden></p>
+
+        <div class="button-row">
+          <button class="modern-btn" id="happyBtn">I'm happy with this</button>
+        </div>
+
+        <div class="button-row">
+          <button class="modern-btn" id="tweakBtn">Tweak this</button>
+          <button class="modern-btn" id="newBtn">Start something new</button>
+        </div>
+
+        <div class="dial-row" id="dialRow" hidden>
           <label class="dial-label">Send it to</label>
           <div class="switch-group" id="targetModelGroup">
             <label class="toggle"><input type="radio" name="targetModel" value="chatgpt" checked><span>ChatGPT</span></label>
@@ -44,17 +60,8 @@
             <label class="toggle"><input type="radio" name="targetModel" value="deepseek"><span>DeepSeek</span></label>
             <label class="toggle"><input type="radio" name="targetModel" value="mistral"><span>Mistral</span></label>
           </div>
-        </div>
-
-        <pre class="readout" id="finalPrompt"></pre>
-        <div class="button-row">
-          <button class="modern-btn" id="copyBtn">Copy</button>
-          <button class="modern-btn" id="explainBtn">Walk me through it</button>
-        </div>
-        <p class="explain-line" id="explainLine" hidden></p>
-        <div class="button-row">
-          <button class="modern-btn" id="tweakBtn">Tweak this</button>
-          <button class="modern-btn" id="newBtn">Start something new</button>
+          <p class="send-confirmation" id="sendConfirmation" hidden></p>
+          <button class="modern-btn" id="openDestinationBtn" hidden></button>
         </div>
       </section>
     </div>
