@@ -1,0 +1,8 @@
+{
+  "name": "run-d-words-driver",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "playwright": "1.61.1"
+  }
+}
