@@ -12,6 +12,9 @@ const { isDryRun } = require("./lib/provider");
 const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
+app.get("/lib/assemble.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "lib", "assemble.js"));
+});
 
 function requireUid(req, res, next) {
   const uid = req.header("x-uid") || req.query.uid;

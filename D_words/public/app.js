@@ -13,6 +13,7 @@ function getUid() {
 const uid = getUid();
 const steps = ["input", "clarify", "result"];
 let currentFields = null;
+let currentCutFields = null;
 let currentRawInput = "";
 let currentPromptId = null;
 let explainVariant = 0;
@@ -133,6 +134,7 @@ async function assembleAndShow(answers) {
   }
 
   currentPromptId = data.promptId;
+  currentCutFields = data.cutFields;
   explainVariant = 0;
   document.getElementById("finalPrompt").textContent = data.finalPrompt;
   document.getElementById("resultModelName").textContent = MODEL_LABELS[targetModel];
@@ -163,6 +165,15 @@ async function handleExplain() {
   }
 }
 
+function handleTargetModelChange() {
+  if (!currentCutFields) return;
+  const targetModel = selectedTargetModel();
+  document.getElementById("finalPrompt").textContent = buildPrompt(currentCutFields, targetModel);
+  document.getElementById("resultModelName").textContent = MODEL_LABELS[targetModel];
+  preferences = { ...preferences, defaultModel: targetModel };
+  apiFetch("/api/preferences", { method: "POST", body: JSON.stringify({ defaultModel: targetModel }) }).catch(() => {});
+}
+
 function handleTweak() {
   document.getElementById("rawInput").value = currentRawInput;
   showInputError("");
@@ -185,6 +196,10 @@ document.getElementById("copyBtn").addEventListener("click", () => {
   navigator.clipboard.writeText(document.getElementById("finalPrompt").textContent);
 });
 document.getElementById("explainBtn").addEventListener("click", handleExplain);
+document
+  .getElementById("targetModelGroup")
+  .querySelectorAll('input[name="targetModel"]')
+  .forEach((input) => input.addEventListener("change", handleTargetModelChange));
 document.getElementById("tweakBtn").addEventListener("click", handleTweak);
 document.getElementById("newBtn").addEventListener("click", handleStartNew);
 

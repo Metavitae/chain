@@ -10,66 +10,57 @@
   <div class="bench">
     <div class="panel">
       <div class="nameplate">D words</div>
+      <div class="tagline">Finally, said right.</div>
       <div class="status-lamp" id="statusLamp" hidden>Practice mode — no live connection yet</div>
 
-      <div class="screen-bezel">
-        <div class="screen" id="screen">
+      <section class="step" id="step-input">
+        <p class="prompt-line">Tell me what you're trying to get an AI to do.</p>
+        <textarea id="rawInput" rows="6" placeholder="e.g. Write a refund policy for my online shop, friendly but firm, one page max..."></textarea>
 
-          <section class="step" id="step-input">
-            <p class="prompt-line">Tell me what you're trying to get an AI to do.</p>
-            <textarea id="rawInput" rows="6" placeholder="e.g. Write a refund policy for my online shop, friendly but firm, one page max..."></textarea>
+        <button class="big-red-button" id="generateBtn">
+          <span>Build it</span>
+        </button>
+        <p class="error-line" id="inputError" hidden></p>
+      </section>
 
-            <div class="dial-row">
-              <label class="dial-label">Send it to</label>
-              <div class="switch-group" id="targetModelGroup">
-                <label class="toggle"><input type="radio" name="targetModel" value="chatgpt" checked><span>ChatGPT</span></label>
-                <label class="toggle"><input type="radio" name="targetModel" value="gemini"><span>Gemini</span></label>
-                <label class="toggle"><input type="radio" name="targetModel" value="claude"><span>Claude</span></label>
-                <label class="toggle"><input type="radio" name="targetModel" value="deepseek"><span>DeepSeek</span></label>
-                <label class="toggle"><input type="radio" name="targetModel" value="mistral"><span>Mistral</span></label>
-              </div>
-            </div>
-
-            <button class="big-red-button" id="generateBtn">
-              <span>Build it</span>
-            </button>
-            <p class="error-line" id="inputError" hidden></p>
-          </section>
-
-          <section class="step" id="step-clarify" hidden>
-            <p class="prompt-line">A couple of things first — only what actually matters.</p>
-            <div id="clarifyList"></div>
-            <div class="button-row">
-              <button class="modern-btn" id="clarifyContinueBtn">Continue</button>
-              <button class="modern-btn ghost" id="clarifySkipBtn">Skip these</button>
-            </div>
-          </section>
-
-          <section class="step" id="step-result" hidden>
-            <p class="prompt-line">Here's your prompt — copy it straight into <span id="resultModelName">ChatGPT</span>.</p>
-            <pre class="readout" id="finalPrompt"></pre>
-            <div class="button-row">
-              <button class="modern-btn" id="copyBtn">Copy</button>
-              <button class="modern-btn" id="explainBtn">Walk me through it</button>
-            </div>
-            <p class="explain-line" id="explainLine" hidden></p>
-            <div class="button-row">
-              <button class="modern-btn" id="tweakBtn">Tweak this</button>
-              <button class="modern-btn" id="newBtn">Start something new</button>
-            </div>
-          </section>
-
+      <section class="step" id="step-clarify" hidden>
+        <p class="prompt-line">A couple of things first — only what actually matters.</p>
+        <div id="clarifyList"></div>
+        <div class="button-row">
+          <button class="modern-btn" id="clarifyContinueBtn">Continue</button>
+          <button class="modern-btn ghost" id="clarifySkipBtn">Skip these</button>
         </div>
-      </div>
+      </section>
 
-      <div class="knob-row">
-        <div class="knob" title="decorative"></div>
-        <div class="knob" title="decorative"></div>
-        <div class="knob small" title="decorative"></div>
-      </div>
+      <section class="step" id="step-result" hidden>
+        <p class="prompt-line">Here's your prompt — copy it straight into <span id="resultModelName">ChatGPT</span>.</p>
+
+        <div class="dial-row">
+          <label class="dial-label">Send it to</label>
+          <div class="switch-group" id="targetModelGroup">
+            <label class="toggle"><input type="radio" name="targetModel" value="chatgpt" checked><span>ChatGPT</span></label>
+            <label class="toggle"><input type="radio" name="targetModel" value="gemini"><span>Gemini</span></label>
+            <label class="toggle"><input type="radio" name="targetModel" value="claude"><span>Claude</span></label>
+            <label class="toggle"><input type="radio" name="targetModel" value="deepseek"><span>DeepSeek</span></label>
+            <label class="toggle"><input type="radio" name="targetModel" value="mistral"><span>Mistral</span></label>
+          </div>
+        </div>
+
+        <pre class="readout" id="finalPrompt"></pre>
+        <div class="button-row">
+          <button class="modern-btn" id="copyBtn">Copy</button>
+          <button class="modern-btn" id="explainBtn">Walk me through it</button>
+        </div>
+        <p class="explain-line" id="explainLine" hidden></p>
+        <div class="button-row">
+          <button class="modern-btn" id="tweakBtn">Tweak this</button>
+          <button class="modern-btn" id="newBtn">Start something new</button>
+        </div>
+      </section>
     </div>
   </div>
 
+  <script src="/lib/assemble.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

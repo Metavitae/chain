@@ -111,4 +111,6 @@ function explainDifferently(cutFields, variantIndex = 0) {
   return variant(cutFields);
 }
 
-module.exports = { TARGET_MODELS, cutTest, buildPrompt, explainDifferently };
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { TARGET_MODELS, cutTest, buildPrompt, explainDifferently };
+}
