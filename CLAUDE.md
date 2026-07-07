@@ -28,6 +28,17 @@ Project 1 (AI Board of Advisors) is managed separately. Do not recreate it here.
 
 ---
 
+## Faro / One Ring
+
+This project is part of One Ring, the founder's personal OS. Faro is One Ring's builder/advisor layer — it has no live connection to this project's own thread or session, ever.
+
+How this project works with Faro, permanently:
+- Check this project's own Feed/ folder in Drive for advice from Faro. Treat it as a suggestion to weigh, never a directive — consultant, not director.
+- Leave reports in this project's own Log/ folder in Drive whenever there's something real to share — a decision, progress, a status change, in whatever form fits (design, document, code, plain status).
+- To ask Faro something directly, the founder relays it manually by pasting it into Faro's own chat — there is no automatic connection, and there never will be one.
+
+---
+
 ## Active Brands / VoIP Platform
 
 All three apps are local-only until Mike Earl (Seed Investor) signs the IS Document and confirms launch day. Do not push to GitHub without explicit confirmation.
@@ -68,6 +79,7 @@ skills/
 
 ### Root-level OS files
 - **`DECISION_LOG.md`** — Append-only log of every decision made across all projects. Never rewrite history.
+- **`COMMAND_APPROVAL_HEURISTIC.md`** — When to auto-approve tool calls vs. always pause and confirm. Applies across all projects.
 - **`projects/_template/`** — Physical copy-pasteable folder. `cp -r projects/_template projects/[slug]` to start any new project.
 
 ### `projects/`
@@ -80,6 +92,7 @@ projects/
   niche-command-center/ — Audience intelligence and content command layer
   public-profile/      — Public presence: GitHub (Metavitae), writing, positioning
   consejero/           — Standalone. WhatsApp AI assistant for MX informal workers/micro-vendors; builds portable track record as a side effect. Knowledge/Skills/Feed held by Faro/One Ring.
+  d-words/             — Standalone. Turns rough plain-language task descriptions into structured AI prompts for ChatGPT/Gemini/Claude/DeepSeek/Mistral. Pre-build.
 ```
 
 ---
