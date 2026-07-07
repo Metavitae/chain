@@ -232,7 +232,7 @@ const MODEL_DESTINATIONS = {
   },
   claude: {
     buildUrl: (prompt) => `https://claude.ai/new?q=${encodeURIComponent(prompt)}`,
-    initialMessage: (label) => `Copied — click below to open ${label}.`,
+    initialMessage: (label) => `Copied — click below to open ${label}, then click the send button once there.`,
     confirmation: (label) => `Copied — opened ${label} in a new tab. Find the send button there and click it when ready.`,
   },
   gemini: {
