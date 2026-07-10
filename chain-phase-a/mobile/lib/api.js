@@ -3,6 +3,15 @@
 // fetch has no built-in one, and the platform default can be much shorter.
 const TIMEOUT_MS = 4 * 60 * 1000;
 
+export async function getHistory(baseUrl, uid) {
+  const res = await fetch(`${baseUrl.replace(/\/$/, "")}/api/history`, {
+    headers: { "x-chain-uid": uid },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Couldn't load history.");
+  return data.history || [];
+}
+
 export async function postOrchestrate(baseUrl, uid, rawInput) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);

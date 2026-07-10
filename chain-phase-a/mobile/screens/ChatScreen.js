@@ -11,7 +11,7 @@ import {
   Linking,
   StyleSheet,
 } from "react-native";
-import { postOrchestrate } from "../lib/api";
+import { postOrchestrate, getHistory } from "../lib/api";
 
 const PROGRESS_MESSAGES = [
   "Splitting the task...",
@@ -28,6 +28,39 @@ export default function ChatScreen({ baseUrl, uid, onOpenSettings }) {
   const [loading, setLoading] = useState(false);
   const [statusText, setStatusText] = useState("");
   const listRef = useRef(null);
+
+  // Rehydrates past conversation from the server on launch (and whenever the
+  // server address changes) so closing the app doesn't lose history - the
+  // server already keeps it in data/store.json, keyed by this device's uid.
+  useEffect(() => {
+    if (!baseUrl || !uid) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const history = await getHistory(baseUrl, uid);
+        if (cancelled) return;
+        const restored = [];
+        for (const entry of [...history].reverse()) {
+          if (entry.rawInput) restored.push({ id: nextId++, role: "user", text: entry.rawInput });
+          if (entry.finalAnswer) {
+            restored.push({
+              id: nextId++,
+              role: "chain",
+              text: entry.finalAnswer,
+              hasDocument: entry.hasDocument,
+              historyId: entry.id,
+            });
+          }
+        }
+        setMessages(restored);
+      } catch (err) {
+        console.warn("Couldn't load chat history:", err.message);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [baseUrl, uid]);
 
   useEffect(() => {
     if (!loading) {

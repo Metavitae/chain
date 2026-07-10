@@ -77,19 +77,19 @@ app.post("/api/orchestrate", async (req, res) => {
 
     const result = await orchestrate(prompt, fields.complexity);
 
+    const hasDocument = wantsDocument(rawInput);
     const uid = uidOf(req);
     const entry = store.addHistoryEntry(uid, {
       rawInput,
       cutFields: cut,
       complexity: fields.complexity,
+      hasDocument,
       ...result,
     });
 
-    let hasDocument = false;
-    if (wantsDocument(rawInput)) {
+    if (hasDocument) {
       const buffer = await generatePdfBuffer("Chain result", result.finalAnswer);
       saveDocument(entry.id, buffer);
-      hasDocument = true;
     }
 
     res.json({ ...result, cutFields: cut, complexity: fields.complexity, historyId: entry.id, hasDocument });
