@@ -49,35 +49,74 @@ function uidOf(req) {
   return req.get("x-chain-uid") || "anonymous";
 }
 
+function isSkipReply(text) {
+  const normalized = text.trim().toLowerCase().replace(/[.!,]+$/, "");
+  return normalized === "skip" || normalized === "go ahead";
+}
+
 // Shared by /api/orchestrate and the WhatsApp webhook - the one place the
-// full pipeline (recall recent turns -> extract with context -> orchestrate
-// -> persist) lives, instead of two hand-maintained copies. conversationId
-// is also the store.js history key, so every channel's history and
-// conversational memory line up under the same identity.
+// full pipeline (recall recent turns -> extract with context -> maybe ask a
+// clarifying question -> orchestrate -> persist) lives, instead of two
+// hand-maintained copies. conversationId is also the store.js history key,
+// so every channel's history and conversational memory line up under the
+// same identity.
+//
+// Clarifying questions (decided 2026-07-10): only asked for complex/
+// regulated tasks, never simple ones - a WhatsApp/Telegram round trip isn't
+// worth the latency otherwise. At most one round trip per task: if a pending
+// question is waiting on this conversation, the reply ("skip"/"go ahead" to
+// decline, anything else as added context) gets combined with the original
+// input and re-extracted, and the result proceeds straight to orchestration
+// even if that second extraction also turns up clarifying questions. Neither
+// the question nor its answer becomes a store.json history entry or a
+// conversation.js context turn - only the final completed exchange does.
 async function runOrchestration(conversationId, rawInput, answers = {}) {
+  const pending = conversation.getPendingClarification(conversationId);
+  let effectiveInput = rawInput;
+
+  if (pending) {
+    conversation.clearPendingClarification(conversationId);
+    effectiveInput = isSkipReply(rawInput) ? pending.originalInput : `${pending.originalInput}\n\n${rawInput}`;
+  }
+
   const recentTurns = conversation.getRecentTurns(conversationId);
-  const fields = await extract(rawInput, { conversationTurns: recentTurns });
+  const fields = await extract(effectiveInput, { conversationTurns: recentTurns });
+
+  const shouldAsk =
+    !pending &&
+    fields.clarifying_questions.length > 0 &&
+    (fields.complexity === "complex" || fields.complexity === "regulated");
+
+  if (shouldAsk) {
+    conversation.setPendingClarification(conversationId, rawInput);
+    const question =
+      fields.clarifying_questions.length === 1
+        ? fields.clarifying_questions[0]
+        : fields.clarifying_questions.map((q, i) => `${i + 1}. ${q}`).join("\n");
+    return { clarifying: true, question };
+  }
+
   const cut = cutTest(fields, answers);
   // Orchestration doesn't need a per-model template - workers get plain
   // instructions, so reuse the markdown ("chatgpt") shape as a neutral default.
   const prompt = buildPrompt(cut, "chatgpt");
   const result = await orchestrate(prompt, fields.complexity);
-  const hasDocument = wantsDocument(rawInput);
+  const hasDocument = wantsDocument(effectiveInput);
 
   const entry = store.addHistoryEntry(conversationId, {
-    rawInput,
+    rawInput: effectiveInput,
     cutFields: cut,
     complexity: fields.complexity,
     hasDocument,
     ...result,
   });
 
-  conversation.appendTurn(conversationId, "user", rawInput);
+  conversation.appendTurn(conversationId, "user", effectiveInput);
   conversation.appendTurn(conversationId, "chain", result.finalAnswer);
 
   const pdfBuffer = hasDocument ? await generatePdfBuffer("Chain result", result.finalAnswer) : null;
 
-  return { fields, cut, result, entry, hasDocument, pdfBuffer };
+  return { clarifying: false, fields, cut, result, entry, hasDocument, pdfBuffer };
 }
 
 app.post("/api/extract", async (req, res) => {
@@ -131,8 +170,13 @@ app.post("/api/orchestrate", async (req, res) => {
   try {
     const { rawInput, answers = {} } = req.body;
     const uid = uidOf(req);
-    const { fields, cut, result, entry, hasDocument, pdfBuffer } = await runOrchestration(uid, rawInput || "", answers);
+    const outcome = await runOrchestration(uid, rawInput || "", answers);
 
+    if (outcome.clarifying) {
+      return res.json({ clarifying: true, question: outcome.question });
+    }
+
+    const { fields, cut, result, entry, hasDocument, pdfBuffer } = outcome;
     if (hasDocument) saveDocument(entry.id, pdfBuffer);
 
     res.json({ ...result, cutFields: cut, complexity: fields.complexity, historyId: entry.id, hasDocument });
@@ -193,7 +237,15 @@ app.post("/webhook/whatsapp", async (req, res) => {
     await sendWhatsAppMessage(from, "Got it - let me find the right AI (or a few) for this...");
     logger.log(`WhatsApp ack sent to ${from}`);
 
-    const { result, hasDocument, pdfBuffer } = await runOrchestration(conversationId, text);
+    const outcome = await runOrchestration(conversationId, text);
+
+    if (outcome.clarifying) {
+      await sendWhatsAppMessage(from, outcome.question);
+      logger.log(`WhatsApp clarifying question sent to ${from}`);
+      return;
+    }
+
+    const { result, hasDocument, pdfBuffer } = outcome;
 
     const note =
       result.subtaskCount > 1

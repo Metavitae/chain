@@ -94,12 +94,16 @@ export default function ChatScreen({ baseUrl, uid, onOpenSettings }) {
     setLoading(true);
     try {
       const data = await postOrchestrate(baseUrl, uid, text);
-      append({
-        role: "chain",
-        text: data.finalAnswer,
-        hasDocument: data.hasDocument,
-        historyId: data.historyId,
-      });
+      if (data.clarifying) {
+        append({ role: "chain", text: data.question });
+      } else {
+        append({
+          role: "chain",
+          text: data.finalAnswer,
+          hasDocument: data.hasDocument,
+          historyId: data.historyId,
+        });
+      }
     } catch (err) {
       append({ role: "error", text: err.message });
     } finally {

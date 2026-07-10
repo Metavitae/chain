@@ -79,4 +79,48 @@ function appendTurn(conversationId, role, text) {
   save(data);
 }
 
-module.exports = { getRecentTurns, appendTurn };
+// One-round-trip clarifying-question state: "we asked X, waiting on the
+// reply to combine with the original task." Deliberately separate from
+// `turns` - the question and its answer never become context-window turns
+// or a store.json history entry, only the final combined exchange does.
+// Expires on the same 30-minute session boundary as getRecentTurns, so a
+// reply that arrives well after the question was asked is treated as an
+// unrelated new message rather than a stale answer.
+function getPendingClarification(conversationId, { maxAgeMinutes = 30 } = {}) {
+  const data = load();
+  if (purgeStale(data)) save(data);
+
+  const pending = data[conversationId]?.pendingClarification;
+  if (!pending) return null;
+  if (minutesSince(pending.askedAt) > maxAgeMinutes) return null;
+
+  return pending;
+}
+
+function setPendingClarification(conversationId, originalInput) {
+  const data = load();
+  purgeStale(data);
+
+  const conversation = data[conversationId] || { turns: [] };
+  conversation.pendingClarification = { originalInput, askedAt: new Date().toISOString() };
+  conversation.updatedAt = new Date().toISOString();
+  data[conversationId] = conversation;
+
+  save(data);
+}
+
+function clearPendingClarification(conversationId) {
+  const data = load();
+  if (data[conversationId]?.pendingClarification) {
+    delete data[conversationId].pendingClarification;
+    save(data);
+  }
+}
+
+module.exports = {
+  getRecentTurns,
+  appendTurn,
+  getPendingClarification,
+  setPendingClarification,
+  clearPendingClarification,
+};

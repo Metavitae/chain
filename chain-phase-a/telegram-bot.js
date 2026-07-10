@@ -76,6 +76,11 @@ async function handleMessage(msg) {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Something went wrong.");
+
+    if (data.clarifying) {
+      return sendMessage(chatId, data.question);
+    }
+
     const note =
       data.subtaskCount > 1
         ? `\n\n— pulled together from ${data.workersUsed.join(", ")}`
