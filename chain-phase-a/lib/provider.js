@@ -1,19 +1,16 @@
-// Calls the single cheap/fast model used for the extraction step.
-// Both DeepSeek and Mistral expose OpenAI-compatible chat completion endpoints,
-// which keeps this file provider-agnostic. Verify base URLs/model names against
-// current provider docs before relying on them - providers do revise these.
+// Calls the single cheap/fast model used for the extraction step. Mistral
+// exposes an OpenAI-compatible chat completion endpoint, which keeps this
+// file provider-agnostic if another provider is added later. Verify base
+// URLs/model names against current provider docs before relying on them -
+// providers do revise these.
+// (DeepSeek removed - its free tier was a one-time prepaid credit trial,
+// not a recurring one, and it doesn't fit Chain's free-tier-only goal.)
 const PROVIDERS = {
   mistral: {
     url: "https://api.mistral.ai/v1/chat/completions",
     keyEnv: "MISTRAL_API_KEY",
     modelEnv: "MISTRAL_MODEL",
     defaultModel: "mistral-small-latest",
-  },
-  deepseek: {
-    url: "https://api.deepseek.com/chat/completions",
-    keyEnv: "DEEPSEEK_API_KEY",
-    modelEnv: "DEEPSEEK_MODEL",
-    defaultModel: "deepseek-chat",
   },
 };
 
@@ -32,7 +29,7 @@ async function callExtractionModel(messages) {
   const providerName = currentProviderName();
   const provider = PROVIDERS[providerName];
   if (!provider) {
-    throw new Error(`Unknown EXTRACTION_PROVIDER "${providerName}". Use "mistral" or "deepseek".`);
+    throw new Error(`Unknown EXTRACTION_PROVIDER "${providerName}". Use "mistral".`);
   }
 
   if (isDryRun()) {

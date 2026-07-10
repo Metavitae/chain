@@ -1,7 +1,7 @@
 # Chain — Phase A
 
 Turns a rough, plain-language task description into a clear, well-structured
-prompt for Claude, ChatGPT, Gemini, DeepSeek, or Mistral. This is the
+prompt for Claude, ChatGPT, Gemini, or Mistral. This is the
 prompt-crafting core; Phase B (later, not built yet) will route the finished
 prompt across multiple AI workers.
 
@@ -26,7 +26,7 @@ prompt across multiple AI workers.
 ```bash
 npm install
 cp .env.example .env
-# fill in MISTRAL_API_KEY or DEEPSEEK_API_KEY, and set EXTRACTION_PROVIDER
+# fill in MISTRAL_API_KEY
 npm start
 ```
 
@@ -71,9 +71,9 @@ manual model picking:
 
 ### Workers
 
-lib/workers/{mistral,deepseek,openai,gemini,anthropic}.js - each exposes
-available() (just checks its env key is set) and call(prompt). A worker
-with no key present is simply skipped by the router, not an error.
+lib/workers/{mistral,openai,gemini,anthropic,groq,openrouter,huggingface,cohere,cerebras,cloudflare}.js -
+each exposes available() (just checks its env key is set) and call(prompt).
+A worker with no key present is simply skipped by the router, not an error.
 
 ### Budget
 

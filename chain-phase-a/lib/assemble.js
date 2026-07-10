@@ -1,4 +1,4 @@
-const TARGET_MODELS = ["chatgpt", "gemini", "claude", "deepseek", "mistral"];
+const TARGET_MODELS = ["chatgpt", "gemini", "claude", "mistral"];
 
 function isTrivial(item) {
   const t = item.trim().toLowerCase();
