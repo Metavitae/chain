@@ -1,0 +1,15 @@
+{
+  "name": "chain",
+  "version": "0.1.0",
+  "description": "Phase A: rough idea -> structured prompt. Phase B (later): routes the finished prompt across multiple AI workers.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "DRY_RUN=1 node --env-file-if-exists=.env server.js",
+    "bot": "node --env-file-if-exists=.env telegram-bot.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pdfkit": "^0.19.1"
+  }
+}

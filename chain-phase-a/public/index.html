@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chain — Phase A</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <h1>Chain</h1>
+    <p class="tag">Describe the task in plain language. Answer only what's worth answering.</p>
+
+    <textarea id="rawInput" placeholder="e.g. write a follow-up email to a client who went quiet after a proposal"></textarea>
+    <button id="extractBtn">Turn into a prompt</button>
+
+    <section id="questions" class="hidden"></section>
+
+    <section id="result" class="hidden">
+      <div class="row">
+        <label for="targetModel">Target model</label>
+        <select id="targetModel">
+          <option value="claude">Claude</option>
+          <option value="chatgpt">ChatGPT</option>
+          <option value="gemini">Gemini</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="mistral">Mistral</option>
+        </select>
+      </div>
+      <pre id="promptOut"></pre>
+      <div class="row">
+        <button id="copyBtn">Copy</button>
+        <button id="explainBtn">Walk me through it</button>
+        <button id="tweakBtn">Tweak this</button>
+      </div>
+      <div id="explainOut" class="hidden"></div>
+    </section>
+
+    <p id="status" class="status"></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

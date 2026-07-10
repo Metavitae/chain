@@ -1,0 +1,114 @@
+const { availableWorkers, getWorker } = require("./workers");
+const budget = require("./budget");
+
+// Tiered by ToS/compliance risk (per Faro's 2026-07-09 audit), not just
+// speed/capability anymore:
+//   1. openrouter, cloudflare - explicitly built/marketed for aggregator
+//      and monetized use, no conflicting terms found. Default top pick.
+//   2. cerebras - no ToS problem, just empirically flaky (model catalog
+//      has been observed dropping from ~12 models to 2 in a day). Kept as
+//      a secondary/bonus option rather than a top pick.
+//   3. claude, chatgpt, huggingface - not audited either way; kept in
+//      their prior relative order, ahead of the flagged group but behind
+//      the cleared/bonus tiers.
+//   4. groq, gemini, cohere, mistral - last-resort/fallback only. Each
+//      has a real conflict: Groq's terms prohibit reselling/sublicensing
+//      API access to third parties (which is what Chain does over
+//      WhatsApp/Telegram); Gemini's free tier excludes commercial use and
+//      allows human review of prompts; Cohere's trial is "strictly
+//      non-commercial"; Mistral's is "evaluation, not production". Not
+//      deleted - still usable if nothing else is available - just
+//      deliberately deprioritized until each is resolved or dropped.
+// (deepseek removed entirely - its free tier was a one-time prepaid
+// credit trial, not a permanent free tier; risk not worth carrying for a
+// provider that wasn't even in use.)
+const AFFINITY = {
+  regulated: ["openrouter", "cloudflare", "cerebras", "claude", "chatgpt", "huggingface", "groq", "gemini", "cohere", "mistral"],
+  complex: ["openrouter", "cloudflare", "cerebras", "claude", "chatgpt", "huggingface", "groq", "gemini", "cohere", "mistral"],
+  simple: ["openrouter", "cloudflare", "cerebras", "huggingface", "chatgpt", "claude", "groq", "gemini", "cohere", "mistral"],
+};
+
+// Picks the best available provider for a single task: has a key, hasn't
+// been marked exhausted today, and highest in the affinity order for this
+// complexity. Falls back down the list if the top choice is exhausted.
+//
+// `claimed` is an optional set of providers already in flight for sibling
+// subtasks in the same orchestrate() request - used to spread concurrent
+// subtasks across providers instead of all racing for the same top pick.
+// It's a soft preference: a claimed-but-idle provider still beats an
+// exhausted one, and everything's available again if nothing else is left.
+function pickProvider(complexity = "simple", exclude = [], claimed = new Set()) {
+  const preferenceOrder = AFFINITY[complexity] || AFFINITY.simple;
+  const available = new Set(availableWorkers());
+  const excluded = new Set(exclude);
+
+  for (const name of preferenceOrder) {
+    if (available.has(name) && !excluded.has(name) && !claimed.has(name) && !budget.isExhausted(name)) return name;
+  }
+  // Nothing unclaimed and unexhausted - allow claimed (a sibling subtask
+  // using it right now doesn't mean it's broken), still avoid exhausted.
+  for (const name of preferenceOrder) {
+    if (available.has(name) && !excluded.has(name) && !budget.isExhausted(name)) return name;
+  }
+  // Everything's either excluded or marked exhausted - try again ignoring
+  // exhaustion, since "exhausted" resets daily and a slow/retried answer
+  // beats no answer at all.
+  for (const name of preferenceOrder) {
+    if (available.has(name) && !excluded.has(name)) return name;
+  }
+  return null;
+}
+
+function isQuotaError(err) {
+  return /\b(429|rate.?limit|quota|insufficient.?balance)\b/i.test(err.message || "");
+}
+
+// A prompt that's too big for one provider's context window isn't a
+// reason to give up - a different provider may simply have more room.
+// Treated the same as a quota error: mark it exhausted today and move on.
+function isContextLengthError(err) {
+  return /\b(context.?length|context_length_exceeded|maximum context|reduce the length|too many tokens|token limit)\b/i.test(
+    err.message || ""
+  );
+}
+
+// A stale/wrong model name (provider retired or renamed a model) isn't
+// going to fix itself mid-day either - mark it exhausted like the other
+// "not worth retrying today" signals instead of re-discovering the same
+// 404 on every future request.
+function isModelNotFoundError(err) {
+  const msg = err.message || "";
+  return /\b404\b/.test(msg) || /model_not_found/i.test(msg) || /model\b.{0,40}\b(does not exist|not found)/i.test(msg);
+}
+
+// Reactive fallback: try the picked provider; any failure - quota, bad
+// request, network error, whatever - falls back to the next provider in
+// the affinity list instead of killing the whole request. Quota errors
+// additionally mark the provider exhausted for today so later calls skip
+// straight past it instead of re-discovering the same failure.
+async function routeSingle(prompt, complexity = "simple", claimed = new Set()) {
+  const tried = [];
+  let lastErr = null;
+  while (true) {
+    const provider = pickProvider(complexity, tried, claimed);
+    if (!provider) {
+      throw lastErr || new Error("No AI worker is available - add at least one API key to .env.");
+    }
+    tried.push(provider);
+    claimed.add(provider);
+    const worker = getWorker(provider);
+    try {
+      const result = await worker.call(prompt);
+      budget.recordCall(provider);
+      return { provider, ...result };
+    } catch (err) {
+      lastErr = err;
+      if (isQuotaError(err) || isContextLengthError(err) || isModelNotFoundError(err)) budget.recordExhausted(provider);
+      continue; // try the next provider, regardless of error type
+    } finally {
+      claimed.delete(provider); // no longer in flight, win or lose
+    }
+  }
+}
+
+module.exports = { pickProvider, routeSingle };
