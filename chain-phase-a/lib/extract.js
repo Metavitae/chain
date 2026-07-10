@@ -20,13 +20,25 @@ Rules for complexity: default to "simple". Use "complex" only for genuine multi-
 
 Rules for clarifying_questions: apply a cut test - only include a question if the answer would actually change the assembled prompt. Cap at 3 for "simple" tasks. Ask more only for "complex"/"regulated" tasks, and only as many as are genuinely load-bearing - never pad to hit a number.
 
-Rules for constraints/context/success_criteria: same cut test. Drop generic filler ("make it good", "be professional") unless the user's own words made it specific. Fewer, sharper items beat a padded list.`;
+Rules for constraints/context/success_criteria: same cut test. Drop generic filler ("make it good", "be professional") unless the user's own words made it specific. Fewer, sharper items beat a padded list.
 
-function buildMessages(rawInput) {
-  return [
-    { role: "system", content: SYSTEM_PROMPT },
-    { role: "user", content: rawInput },
-  ];
+If a recent conversation is provided below, use it only to resolve references in the new message ("this", "it", "that", "the thing we discussed") - extract the NEW message as the task. Do not re-extract, summarize, or merge in the old turns themselves.`;
+
+function formatConversationContext(turns) {
+  if (!turns || !turns.length) return "";
+  return turns.map((t) => `${t.role === "user" ? "User" : "Chain"}: ${t.text}`).join("\n");
+}
+
+function buildMessages(rawInput, conversationTurns) {
+  const messages = [{ role: "system", content: SYSTEM_PROMPT }];
+
+  const context = formatConversationContext(conversationTurns);
+  if (context) {
+    messages.push({ role: "system", content: `Recent conversation:\n${context}` });
+  }
+
+  messages.push({ role: "user", content: rawInput });
+  return messages;
 }
 
 function stripCodeFence(text) {
@@ -45,12 +57,12 @@ function coerceString(value) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-async function extract(rawInput) {
+async function extract(rawInput, { conversationTurns } = {}) {
   if (!rawInput || !rawInput.trim()) {
     throw new Error("Nothing to work with yet - describe the task first.");
   }
 
-  const reply = await callExtractionModel(buildMessages(rawInput));
+  const reply = await callExtractionModel(buildMessages(rawInput, conversationTurns));
 
   let parsed;
   try {

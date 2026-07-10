@@ -68,7 +68,10 @@ async function handleMessage(msg) {
   try {
     const res = await fetch(`${CHAIN_URL}/api/orchestrate`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      // Prefixed so it can't collide with mobile's bare device uid or
+      // WhatsApp's "whatsapp:<phone>" key - same identity is used for both
+      // store.js history and lib/conversation.js's conversational memory.
+      headers: { "Content-Type": "application/json", "x-chain-uid": `telegram:${chatId}` },
       body: JSON.stringify({ rawInput: text }),
     });
     const data = await res.json();

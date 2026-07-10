@@ -9,6 +9,7 @@ const { availableWorkers } = require("./lib/workers");
 const { sendWhatsAppMessage, sendWhatsAppDocument } = require("./lib/whatsapp");
 const { wantsDocument, generatePdfBuffer, saveDocument, documentPath } = require("./lib/document");
 const logger = require("./lib/logger");
+const conversation = require("./lib/conversation");
 const fs = require("fs");
 
 const app = express();
@@ -42,7 +43,41 @@ app.use((req, res, next) => {
 
 function uidOf(req) {
   // Simple per-browser id via header the frontend sets from localStorage.
+  // Also doubles as the conversation-memory key for HTTP callers (mobile's
+  // random uid, Telegram's self-prefixed "telegram:<chatId>") - see
+  // conversation-memory-design.md.
   return req.get("x-chain-uid") || "anonymous";
+}
+
+// Shared by /api/orchestrate and the WhatsApp webhook - the one place the
+// full pipeline (recall recent turns -> extract with context -> orchestrate
+// -> persist) lives, instead of two hand-maintained copies. conversationId
+// is also the store.js history key, so every channel's history and
+// conversational memory line up under the same identity.
+async function runOrchestration(conversationId, rawInput, answers = {}) {
+  const recentTurns = conversation.getRecentTurns(conversationId);
+  const fields = await extract(rawInput, { conversationTurns: recentTurns });
+  const cut = cutTest(fields, answers);
+  // Orchestration doesn't need a per-model template - workers get plain
+  // instructions, so reuse the markdown ("chatgpt") shape as a neutral default.
+  const prompt = buildPrompt(cut, "chatgpt");
+  const result = await orchestrate(prompt, fields.complexity);
+  const hasDocument = wantsDocument(rawInput);
+
+  const entry = store.addHistoryEntry(conversationId, {
+    rawInput,
+    cutFields: cut,
+    complexity: fields.complexity,
+    hasDocument,
+    ...result,
+  });
+
+  conversation.appendTurn(conversationId, "user", rawInput);
+  conversation.appendTurn(conversationId, "chain", result.finalAnswer);
+
+  const pdfBuffer = hasDocument ? await generatePdfBuffer("Chain result", result.finalAnswer) : null;
+
+  return { fields, cut, result, entry, hasDocument, pdfBuffer };
 }
 
 app.post("/api/extract", async (req, res) => {
@@ -95,28 +130,10 @@ app.get("/api/preferences", (req, res) => {
 app.post("/api/orchestrate", async (req, res) => {
   try {
     const { rawInput, answers = {} } = req.body;
-    const fields = await extract(rawInput || "");
-    const cut = cutTest(fields, answers);
-    // Orchestration doesn't need a per-model template - workers get plain
-    // instructions, so reuse the markdown ("chatgpt") shape as a neutral default.
-    const prompt = buildPrompt(cut, "chatgpt");
-
-    const result = await orchestrate(prompt, fields.complexity);
-
-    const hasDocument = wantsDocument(rawInput);
     const uid = uidOf(req);
-    const entry = store.addHistoryEntry(uid, {
-      rawInput,
-      cutFields: cut,
-      complexity: fields.complexity,
-      hasDocument,
-      ...result,
-    });
+    const { fields, cut, result, entry, hasDocument, pdfBuffer } = await runOrchestration(uid, rawInput || "", answers);
 
-    if (hasDocument) {
-      const buffer = await generatePdfBuffer("Chain result", result.finalAnswer);
-      saveDocument(entry.id, buffer);
-    }
+    if (hasDocument) saveDocument(entry.id, pdfBuffer);
 
     res.json({ ...result, cutFields: cut, complexity: fields.complexity, historyId: entry.id, hasDocument });
   } catch (err) {
@@ -163,32 +180,28 @@ app.post("/webhook/whatsapp", async (req, res) => {
 
   let from;
   try {
-    const entry = req.body.entry?.[0];
-    const change = entry?.changes?.[0];
+    const waEntry = req.body.entry?.[0];
+    const change = waEntry?.changes?.[0];
     const message = change?.value?.messages?.[0];
     if (!message || message.type !== "text") return; // ignore non-text, status updates, etc.
 
     from = message.from;
     const text = message.text.body.trim();
+    const conversationId = `whatsapp:${from}`;
     logger.log(`WhatsApp inbound from ${from}: "${text}"`);
 
     await sendWhatsAppMessage(from, "Got it - let me find the right AI (or a few) for this...");
     logger.log(`WhatsApp ack sent to ${from}`);
 
-    const { rawInput } = { rawInput: text };
-    const fields = await extract(rawInput);
-    const cut = cutTest(fields, {});
-    const prompt = buildPrompt(cut, "chatgpt");
-    const result = await orchestrate(prompt, fields.complexity);
+    const { result, hasDocument, pdfBuffer } = await runOrchestration(conversationId, text);
 
     const note =
       result.subtaskCount > 1
         ? `\n\n— pulled together from ${result.workersUsed.join(", ")}`
         : `\n\n— that one came from ${result.workersUsed[0]} 🙂`;
 
-    if (wantsDocument(text)) {
-      const buffer = await generatePdfBuffer("Chain result", result.finalAnswer);
-      await sendWhatsAppDocument(from, buffer, "chain-result.pdf");
+    if (hasDocument) {
+      await sendWhatsAppDocument(from, pdfBuffer, "chain-result.pdf");
     } else {
       await sendWhatsAppMessage(from, result.finalAnswer + note);
     }
