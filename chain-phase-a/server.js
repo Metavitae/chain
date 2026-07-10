@@ -8,11 +8,37 @@ const budget = require("./lib/budget");
 const { availableWorkers } = require("./lib/workers");
 const { sendWhatsAppMessage, sendWhatsAppDocument } = require("./lib/whatsapp");
 const { wantsDocument, generatePdfBuffer, saveDocument, documentPath } = require("./lib/document");
+const logger = require("./lib/logger");
 const fs = require("fs");
 
 const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
+
+// The bundled public/ frontend is same-origin, so it never needed this -
+// but the Expo mobile app's web target runs on its own dev-server origin
+// (e.g. localhost:8082) and hits this API cross-origin, which browsers
+// block by default. Native iOS/Android builds aren't affected; CORS is a
+// browser-only restriction.
+app.use("/api", (req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Headers", "Content-Type, x-chain-uid");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
+// Persisted so incidents (e.g. "a webhook message got no response") can be
+// diagnosed after the fact - see lib/logger.js. Scoped to /api and /webhook
+// only; the static frontend's asset requests aren't worth the noise.
+app.use((req, res, next) => {
+  if (req.path.startsWith("/api") || req.path.startsWith("/webhook")) {
+    const start = Date.now();
+    res.on("finish", () => {
+      logger.log(`${req.method} ${req.path} -> ${res.statusCode} (${Date.now() - start}ms)`);
+    });
+  }
+  next();
+});
 
 function uidOf(req) {
   // Simple per-browser id via header the frontend sets from localStorage.
@@ -122,8 +148,10 @@ app.get("/webhook/whatsapp", (req, res) => {
   const challenge = req.query["hub.challenge"];
 
   if (mode === "subscribe" && token === process.env.WHATSAPP_VERIFY_TOKEN) {
+    logger.log("WhatsApp webhook verification succeeded");
     res.status(200).send(challenge);
   } else {
+    logger.log(`WhatsApp webhook verification FAILED (mode=${mode})`);
     res.sendStatus(403);
   }
 });
@@ -142,8 +170,11 @@ app.post("/webhook/whatsapp", async (req, res) => {
 
     from = message.from;
     const text = message.text.body.trim();
+    logger.log(`WhatsApp inbound from ${from}: "${text}"`);
 
     await sendWhatsAppMessage(from, "Got it - let me find the right AI (or a few) for this...");
+    logger.log(`WhatsApp ack sent to ${from}`);
+
     const { rawInput } = { rawInput: text };
     const fields = await extract(rawInput);
     const cut = cutTest(fields, {});
@@ -161,7 +192,9 @@ app.post("/webhook/whatsapp", async (req, res) => {
     } else {
       await sendWhatsAppMessage(from, result.finalAnswer + note);
     }
+    logger.log(`WhatsApp reply sent to ${from} (workers: ${result.workersUsed.join(", ")})`);
   } catch (err) {
+    logger.log(`WhatsApp webhook ERROR for ${from || "unknown"}: ${err.message}`);
     console.error("WhatsApp webhook error:", err.message);
     if (from) {
       try {
@@ -170,6 +203,7 @@ app.post("/webhook/whatsapp", async (req, res) => {
           `Sorry, I couldn't complete that — ${err.message}. Try rephrasing or breaking it into smaller parts.`
         );
       } catch (sendErr) {
+        logger.log(`WhatsApp failure-notice send ALSO failed for ${from}: ${sendErr.message}`);
         console.error("WhatsApp failure-notice send also failed:", sendErr.message);
       }
     }
@@ -177,4 +211,4 @@ app.post("/webhook/whatsapp", async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Chain (Phase A) listening on http://localhost:${PORT}`));
+app.listen(PORT, () => logger.log(`Chain (Phase A) listening on http://localhost:${PORT}`));
