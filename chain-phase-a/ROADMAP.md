@@ -2,7 +2,7 @@
 
 ## Front end
 - **v1: Telegram** — shipped, working (`telegram-bot.js`). Chosen first for free/instant bot tokens (no business verification wait).
-- **WhatsApp** — decided Jul 9 2026: pursued in parallel with Telegram, not deferred. Business portfolio "Noah One" created, test number claimed, access token generated, end-to-end test message confirmed delivered. Wired into Chain's own code (`lib/whatsapp.js` + webhook routes in `server.js`) and `.env`, Jul 9 2026.
+- **WhatsApp** — decided Jul 9 2026: pursued in parallel with Telegram, not deferred. Business portfolio "Noah One" created, test number claimed, access token generated, end-to-end test message confirmed delivered. Wired into Chain's own code (`lib/whatsapp.js` + webhook routes in `server.js`) and `.env`, Jul 9 2026. Full round trip (inbound message → ack → orchestrated reply, via ngrok tunnel) confirmed working live Jul 9 2026 - real message in, Cloudflare-routed reply out in ~6s.
 - Both front ends will coexist permanently - no plan to drop either.
 
 ## Orchestrator (Phase B)
