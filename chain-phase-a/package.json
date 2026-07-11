@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "dev": "DRY_RUN=1 node --env-file-if-exists=.env server.js",
-    "bot": "node --env-file-if-exists=.env telegram-bot.js"
+    "bot": "node --env-file-if-exists=.env telegram-bot.js",
+    "health-check": "node --env-file-if-exists=.env scripts/health-check.js"
   },
   "dependencies": {
     "cheerio": "^1.0.0",
