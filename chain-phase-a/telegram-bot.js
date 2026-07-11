@@ -51,6 +51,22 @@ async function handleMessage(msg) {
     );
   }
 
+  if (text.startsWith("/audit ")) {
+    const url = text.slice("/audit ".length).trim();
+    try {
+      const res = await fetch(`${CHAIN_URL}/api/audit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Something went wrong.");
+      return sendMessage(chatId, JSON.stringify(data, null, 2));
+    } catch (err) {
+      return sendMessage(chatId, `Couldn't audit that URL - ${err.message}`);
+    }
+  }
+
   if (text === "/status") {
     const res = await fetch(`${CHAIN_URL}/api/status`);
     const status = await res.json();

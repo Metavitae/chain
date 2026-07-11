@@ -4,6 +4,7 @@ const { extract } = require("./lib/extract");
 const { cutTest, buildPrompt, explainDifferently, TARGET_MODELS } = require("./lib/assemble");
 const store = require("./lib/store");
 const { orchestrate } = require("./lib/orchestrate");
+const { auditUrl } = require("./lib/audit");
 const budget = require("./lib/budget");
 const { availableWorkers } = require("./lib/workers");
 const { sendWhatsAppMessage, sendWhatsAppDocument } = require("./lib/whatsapp");
@@ -185,6 +186,20 @@ app.post("/api/orchestrate", async (req, res) => {
   }
 });
 
+// K.shing's web-visibility audit: deterministic signal checks (pricing,
+// FAQ, structured data, service area, reviews) against one public URL - see
+// webfetch-audit-design.md. No AI call, no gating by sender.
+app.post("/api/audit", async (req, res) => {
+  try {
+    const { url } = req.body;
+    if (!url) return res.status(400).json({ error: "Missing url" });
+    const result = await auditUrl(url);
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 app.get("/api/status", (req, res) => {
   res.json({ availableWorkers: availableWorkers(), budget: budget.snapshot() });
 });
@@ -233,6 +248,23 @@ app.post("/webhook/whatsapp", async (req, res) => {
     const text = message.text.body.trim();
     const conversationId = `whatsapp:${from}`;
     logger.log(`WhatsApp inbound from ${from}: "${text}"`);
+
+    // /audit <url> - K.shing's web-visibility scorecard. Explicit command
+    // only (not NLP-detected), open to any sender - see
+    // webfetch-audit-design.md. Bypasses the orchestrate pipeline entirely:
+    // no LLM call, no clarifying-question round trip.
+    if (text.startsWith("/audit ")) {
+      const url = text.slice("/audit ".length).trim();
+      try {
+        const result = await auditUrl(url);
+        await sendWhatsAppMessage(from, JSON.stringify(result, null, 2));
+        logger.log(`WhatsApp audit reply sent to ${from} for ${url}`);
+      } catch (err) {
+        await sendWhatsAppMessage(from, `Couldn't audit that URL - ${err.message}`);
+        logger.log(`WhatsApp audit FAILED for ${from} (${url}): ${err.message}`);
+      }
+      return;
+    }
 
     await sendWhatsAppMessage(from, "Got it - let me find the right AI (or a few) for this...");
     logger.log(`WhatsApp ack sent to ${from}`);
