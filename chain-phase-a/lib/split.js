@@ -1,6 +1,4 @@
-const { pickProvider } = require("./router");
-const { getWorker } = require("./workers");
-const budget = require("./budget");
+const { routeSingle } = require("./router");
 
 const SPLIT_SYSTEM_PROMPT = `You break a task into independent subtasks that can be done in parallel by different workers, when doing so actually helps. If the task is genuinely one indivisible piece of work, return a single subtask that's just the whole task restated - don't force a split that wouldn't help.
 
@@ -29,14 +27,19 @@ async function splitTask(prompt, complexity) {
     return { sharedBrief: "", subtasks: [{ label: "task", instruction: prompt }] };
   }
 
-  const provider = pickProvider("simple"); // decomposition itself is a cheap/simple call
   const fallback = { sharedBrief: "", subtasks: [{ label: "task", instruction: prompt }] };
-  if (!provider) return fallback;
-
-  const worker = getWorker(provider);
   const decomposePrompt = `${SPLIT_SYSTEM_PROMPT}\n\nTask:\n${prompt}`;
-  const { text } = await worker.call(decomposePrompt);
-  budget.recordCall(provider);
+
+  // Reuse routeSingle's reactive fallback (decomposition itself is a cheap/
+  // simple call) instead of calling one picked worker directly - a single
+  // provider hiccup here used to fail the whole request instead of falling
+  // back to the next available worker like every subtask call already does.
+  let text;
+  try {
+    ({ text } = await routeSingle(decomposePrompt, "simple"));
+  } catch {
+    return fallback; // no worker available, or every worker failed - don't force a split
+  }
 
   try {
     const parsed = JSON.parse(stripCodeFence(text));

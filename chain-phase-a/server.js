@@ -263,9 +263,12 @@ app.post("/webhook/whatsapp", async (req, res) => {
     console.error("WhatsApp webhook error:", err.message);
     if (from) {
       try {
+        // Deliberately generic - err.message can be a raw provider error
+        // (e.g. a JSON-blob 429 response), which should never reach a real
+        // user's WhatsApp. Full detail stays in the logger/console lines above.
         await sendWhatsAppMessage(
           from,
-          `Sorry, I couldn't complete that — ${err.message}. Try rephrasing or breaking it into smaller parts.`
+          "Sorry, I couldn't complete that — the AI workers hit a snag. Try again in a minute, or rephrase / break it into smaller parts."
         );
       } catch (sendErr) {
         logger.log(`WhatsApp failure-notice send ALSO failed for ${from}: ${sendErr.message}`);
