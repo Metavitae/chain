@@ -11,21 +11,19 @@ const budget = require("./budget");
 //   3. claude, chatgpt, huggingface - not audited either way; kept in
 //      their prior relative order, ahead of the flagged group but behind
 //      the cleared/bonus tiers.
-//   4. groq, gemini, cohere, mistral - last-resort/fallback only. Each
-//      has a real conflict: Groq's terms prohibit reselling/sublicensing
-//      API access to third parties (which is what Chain does over
-//      WhatsApp/Telegram); Gemini's free tier excludes commercial use and
-//      allows human review of prompts; Cohere's trial is "strictly
-//      non-commercial"; Mistral's is "evaluation, not production". Not
-//      deleted - still usable if nothing else is available - just
-//      deliberately deprioritized until each is resolved or dropped.
-// (deepseek removed entirely - its free tier was a one-time prepaid
-// credit trial, not a permanent free tier; risk not worth carrying for a
-// provider that wasn't even in use.)
+// (groq, gemini, cohere, mistral removed entirely 2026-07-12, not just
+// deprioritized - each had a real, unresolved ToS conflict: Groq's terms
+// prohibit reselling/sublicensing API access to third parties, which is
+// exactly what Chain does over WhatsApp/Telegram; Gemini's free tier
+// excludes commercial use and allows human review of prompts; Cohere's
+// trial is "strictly non-commercial"; Mistral's is "evaluation, not
+// production". deepseek removed earlier for a similar reason - its free
+// tier was a one-time prepaid credit trial, not a permanent free tier;
+// risk not worth carrying for a provider that wasn't even in use.)
 const AFFINITY = {
-  regulated: ["openrouter", "cloudflare", "cerebras", "claude", "chatgpt", "huggingface", "groq", "gemini", "cohere", "mistral"],
-  complex: ["openrouter", "cloudflare", "cerebras", "claude", "chatgpt", "huggingface", "groq", "gemini", "cohere", "mistral"],
-  simple: ["openrouter", "cloudflare", "cerebras", "huggingface", "chatgpt", "claude", "groq", "gemini", "cohere", "mistral"],
+  regulated: ["openrouter", "cloudflare", "cerebras", "claude", "chatgpt", "huggingface"],
+  complex: ["openrouter", "cloudflare", "cerebras", "claude", "chatgpt", "huggingface"],
+  simple: ["openrouter", "cloudflare", "cerebras", "huggingface", "chatgpt", "claude"],
 };
 
 // Picks the best available provider for a single task: has a key, hasn't

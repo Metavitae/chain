@@ -26,7 +26,7 @@ prompt across multiple AI workers.
 ```bash
 npm install
 cp .env.example .env
-# fill in MISTRAL_API_KEY
+# fill in OPENROUTER_API_KEY
 npm start
 ```
 
@@ -71,9 +71,12 @@ manual model picking:
 
 ### Workers
 
-lib/workers/{mistral,openai,gemini,anthropic,groq,openrouter,huggingface,cohere,cerebras,cloudflare}.js -
+lib/workers/{openai,anthropic,openrouter,huggingface,cerebras,cloudflare}.js -
 each exposes available() (just checks its env key is set) and call(prompt).
 A worker with no key present is simply skipped by the router, not an error.
+(mistral, gemini, groq, cohere removed 2026-07-12 - each had a ToS
+conflict with Chain's reselling/aggregator use case; see router.js's
+AFFINITY comment for the per-provider reasons.)
 
 ### Budget
 

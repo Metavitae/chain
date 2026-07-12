@@ -1,19 +1,18 @@
 // Every worker exposes: { available(): bool, call(prompt): Promise<{text, usage}> }
 // "available" just checks whether its API key is set - no network call.
-const mistral = require("./mistral");
+// (mistral, gemini, groq, cohere removed 2026-07-12 - each carries an
+// explicit ToS conflict with Chain's use case per Faro's audit: see
+// router.js's AFFINITY comment for the per-provider reasons.)
 const openai = require("./openai");
-const gemini = require("./gemini");
 const anthropic = require("./anthropic");
-const groq = require("./groq");
 const openrouter = require("./openrouter");
 const huggingface = require("./huggingface");
-const cohere = require("./cohere");
 const cerebras = require("./cerebras");
 const cloudflare = require("./cloudflare");
 
 const WORKERS = {
-  mistral, chatgpt: openai, gemini, claude: anthropic,
-  groq, openrouter, huggingface, cohere, cerebras, cloudflare,
+  chatgpt: openai, claude: anthropic,
+  openrouter, huggingface, cerebras, cloudflare,
 };
 
 function availableWorkers() {

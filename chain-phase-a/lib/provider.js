@@ -1,21 +1,25 @@
-// Calls the single cheap/fast model used for the extraction step. Mistral
+// Calls the single cheap/fast model used for the extraction step. OpenRouter
 // exposes an OpenAI-compatible chat completion endpoint, which keeps this
 // file provider-agnostic if another provider is added later. Verify base
 // URLs/model names against current provider docs before relying on them -
 // providers do revise these.
 // (DeepSeek removed - its free tier was a one-time prepaid credit trial,
-// not a recurring one, and it doesn't fit Chain's free-tier-only goal.)
+// not a recurring one, and it doesn't fit Chain's free-tier-only goal.
+// Mistral removed 2026-07-12 - its free tier is "evaluation, not
+// production" per Faro's ToS audit, same reasoning as router.js's
+// AFFINITY removal. OpenRouter is ToS-clean and already used by the
+// worker pool, so it's the replacement rather than adding a new key.)
 const PROVIDERS = {
-  mistral: {
-    url: "https://api.mistral.ai/v1/chat/completions",
-    keyEnv: "MISTRAL_API_KEY",
-    modelEnv: "MISTRAL_MODEL",
-    defaultModel: "mistral-small-latest",
+  openrouter: {
+    url: "https://openrouter.ai/api/v1/chat/completions",
+    keyEnv: "OPENROUTER_API_KEY",
+    modelEnv: "OPENROUTER_EXTRACTION_MODEL",
+    defaultModel: "meta-llama/llama-3.3-70b-instruct:free",
   },
 };
 
 function currentProviderName() {
-  return process.env.EXTRACTION_PROVIDER || "mistral";
+  return process.env.EXTRACTION_PROVIDER || "openrouter";
 }
 
 function isDryRun() {
@@ -29,7 +33,7 @@ async function callExtractionModel(messages) {
   const providerName = currentProviderName();
   const provider = PROVIDERS[providerName];
   if (!provider) {
-    throw new Error(`Unknown EXTRACTION_PROVIDER "${providerName}". Use "mistral".`);
+    throw new Error(`Unknown EXTRACTION_PROVIDER "${providerName}". Use "openrouter".`);
   }
 
   if (isDryRun()) {
