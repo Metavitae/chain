@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import ChatScreen from "./screens/ChatScreen";
 import SettingsScreen from "./screens/SettingsScreen";
 import { getBaseUrl, setBaseUrl as persistBaseUrl, getUid } from "./lib/storage";
@@ -29,7 +30,7 @@ export default function App() {
   if (!ready) return null;
 
   return (
-    <>
+    <SafeAreaProvider>
       <ChatScreen baseUrl={baseUrl} uid={uid} onOpenSettings={() => setSettingsVisible(true)} />
       <SettingsScreen
         visible={settingsVisible}
@@ -38,6 +39,6 @@ export default function App() {
         onClose={() => setSettingsVisible(false)}
       />
       <StatusBar style="auto" />
-    </>
+    </SafeAreaProvider>
   );
 }

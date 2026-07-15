@@ -11,6 +11,7 @@ import {
   Linking,
   StyleSheet,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { postOrchestrate, getHistory } from "../lib/api";
 
 const PROGRESS_MESSAGES = [
@@ -23,6 +24,7 @@ const PROGRESS_MESSAGES = [
 let nextId = 1;
 
 export default function ChatScreen({ baseUrl, uid, onOpenSettings }) {
+  const insets = useSafeAreaInsets();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -133,7 +135,7 @@ export default function ChatScreen({ baseUrl, uid, onOpenSettings }) {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, { paddingTop: insets.top }]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={60}
     >
@@ -162,7 +164,7 @@ export default function ChatScreen({ baseUrl, uid, onOpenSettings }) {
         </View>
       ) : null}
 
-      <View style={styles.inputRow}>
+      <View style={[styles.inputRow, { paddingBottom: 10 + insets.bottom }]}>
         <TextInput
           style={styles.input}
           value={input}
@@ -179,7 +181,7 @@ export default function ChatScreen({ baseUrl, uid, onOpenSettings }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5", paddingTop: 50 },
+  container: { flex: 1, backgroundColor: "#f5f5f5" },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
