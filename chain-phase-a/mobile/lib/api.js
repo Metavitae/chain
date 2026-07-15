@@ -3,11 +3,25 @@
 // fetch has no built-in one, and the platform default can be much shorter.
 const TIMEOUT_MS = 4 * 60 * 1000;
 
+// Reads the response as text first rather than calling res.json() directly,
+// so a non-JSON body (an ngrok error page, a proxy timeout, a crashed
+// server's plain-text stack trace) surfaces its actual content instead of
+// a bare "Unexpected character" SyntaxError that gives no clue what happened.
+async function parseJsonResponse(res) {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    const snippet = text.trim().slice(0, 200) || "(empty response)";
+    throw new Error(`Server didn't return valid JSON (HTTP ${res.status}): ${snippet}`);
+  }
+}
+
 export async function getHistory(baseUrl, uid) {
   const res = await fetch(`${baseUrl.replace(/\/$/, "")}/api/history`, {
     headers: { "x-chain-uid": uid },
   });
-  const data = await res.json();
+  const data = await parseJsonResponse(res);
   if (!res.ok) throw new Error(data.error || "Couldn't load history.");
   return data.history || [];
 }
@@ -23,7 +37,7 @@ export async function postOrchestrate(baseUrl, uid, rawInput) {
       body: JSON.stringify({ rawInput }),
       signal: controller.signal,
     });
-    const data = await res.json();
+    const data = await parseJsonResponse(res);
     if (!res.ok) throw new Error(data.error || "Something went wrong.");
     return data;
   } catch (err) {
