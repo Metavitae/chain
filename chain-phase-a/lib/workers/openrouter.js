@@ -7,7 +7,7 @@ function available() {
 }
 
 async function call(promptOrMessages) {
-  const model = process.env.OPENROUTER_WORKER_MODEL || "meta-llama/llama-3.3-70b-instruct:free";
+  const model = process.env.OPENROUTER_WORKER_MODEL || "nvidia/nemotron-3-super-120b-a12b:free";
   const messages = typeof promptOrMessages === "string" ? [{ role: "user", content: promptOrMessages }] : promptOrMessages;
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
