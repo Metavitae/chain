@@ -6,15 +6,16 @@ function available() {
   return Boolean(process.env.OPENROUTER_API_KEY);
 }
 
-async function call(prompt) {
+async function call(promptOrMessages) {
   const model = process.env.OPENROUTER_WORKER_MODEL || "meta-llama/llama-3.3-70b-instruct:free";
+  const messages = typeof promptOrMessages === "string" ? [{ role: "user", content: promptOrMessages }] : promptOrMessages;
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
     },
-    body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], temperature: 0.3 }),
+    body: JSON.stringify({ model, messages, temperature: 0.3 }),
   });
   if (!res.ok) throw new Error(`OpenRouter worker returned ${res.status}: ${await res.text().catch(() => "")}`);
   const data = await res.json();

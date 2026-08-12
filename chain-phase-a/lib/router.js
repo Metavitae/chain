@@ -84,8 +84,12 @@ function isModelNotFoundError(err) {
 // the affinity list instead of killing the whole request. Quota errors
 // additionally mark the provider exhausted for today so later calls skip
 // straight past it instead of re-discovering the same failure.
-async function routeSingle(prompt, complexity = "simple", claimed = new Set()) {
-  const tried = [];
+// `seedExclude` lets a caller rule out providers up front without marking
+// them exhausted in budget.js (which is shared with Phase B orchestration) -
+// e.g. extract.js excluding a provider whose reply didn't parse as JSON,
+// which says nothing about whether it's fit for Phase B's free-text answers.
+async function routeSingle(prompt, complexity = "simple", claimed = new Set(), seedExclude = []) {
+  const tried = [...seedExclude];
   let lastErr = null;
   while (true) {
     const provider = pickProvider(complexity, tried, claimed);

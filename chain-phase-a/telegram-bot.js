@@ -1,12 +1,14 @@
 // Long-polling Telegram bot. Deliberately dependency-free (plain fetch)
 // to avoid pulling in a heavy library for something this simple.
 // Talks to Chain's own local server rather than re-implementing the pipeline.
+const logger = require("./lib/logger");
+
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAIN_URL = process.env.CHAIN_URL || "http://localhost:3000";
 const API = `https://api.telegram.org/bot${TOKEN}`;
 
 if (!TOKEN) {
-  console.error("TELEGRAM_BOT_TOKEN is not set - see .env.example. Exiting.");
+  logger.log("TELEGRAM_BOT_TOKEN is not set - see .env.example. Exiting.");
   process.exit(1);
 }
 
@@ -63,6 +65,7 @@ async function handleMessage(msg) {
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
       return sendMessage(chatId, JSON.stringify(data, null, 2));
     } catch (err) {
+      logger.log(`Telegram audit FAILED for chat ${chatId} (${url}): ${err.message}`);
       return sendMessage(chatId, `Couldn't audit that URL - ${err.message}`);
     }
   }
@@ -110,12 +113,13 @@ async function handleMessage(msg) {
       await sendMessage(chatId, data.finalAnswer + note);
     }
   } catch (err) {
+    logger.log(`Telegram orchestrate FAILED for chat ${chatId}: ${err.message}`);
     await sendMessage(chatId, `Sorry, I couldn't complete that — ${err.message}. Try rephrasing or breaking it into smaller parts.`);
   }
 }
 
 async function loop() {
-  console.log("Chain's Telegram bot is running (long-polling)...");
+  logger.log("Chain's Telegram bot is running (long-polling)...");
   for (;;) {
     try {
       const updates = await getUpdates();
@@ -124,7 +128,7 @@ async function loop() {
         if (update.message) await handleMessage(update.message);
       }
     } catch (err) {
-      console.error("Poll error:", err.message);
+      logger.log(`Telegram poll error: ${err.message}`);
       await new Promise((r) => setTimeout(r, 3000));
     }
   }
