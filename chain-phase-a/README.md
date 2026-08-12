@@ -71,12 +71,13 @@ manual model picking:
 
 ### Workers
 
-lib/workers/{openai,anthropic,openrouter,huggingface,cerebras,cloudflare}.js -
+lib/workers/{openai,anthropic,openrouter,huggingface,cloudflare}.js -
 each exposes available() (just checks its env key is set) and call(prompt).
 A worker with no key present is simply skipped by the router, not an error.
 (mistral, gemini, groq, cohere removed 2026-07-12 - each had a ToS
-conflict with Chain's reselling/aggregator use case; see router.js's
-AFFINITY comment for the per-provider reasons.)
+conflict with Chain's reselling/aggregator use case; cerebras removed
+2026-08-12 - its "free tier" was actually a $5/30-day trial, not
+permanent; see router.js's AFFINITY comment for the per-provider reasons.)
 
 ### Budget
 

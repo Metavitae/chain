@@ -7,7 +7,7 @@
 
 ## Orchestrator (Phase B)
 - Router, split/aggregate, and budget tracking: built and live-tested (Jul 8-9 2026).
-- 6 free-tier AI workers wired: ChatGPT, Claude, OpenRouter, HuggingFace, Cerebras, Cloudflare. (Mistral, Gemini, Groq, Cohere removed 2026-07-12 - each had an explicit ToS conflict with Chain's reselling/aggregator use case, per Faro's audit; see router.js's AFFINITY comment. DeepSeek was excluded earlier for a related reason - one-time prepaid credit trial, not a recurring free tier; doesn't fit Chain's free-tier-only goal.)
+- 5 free-tier AI workers wired: ChatGPT, Claude, OpenRouter, HuggingFace, Cloudflare. (Mistral, Gemini, Groq, Cohere removed 2026-07-12 - each had an explicit ToS conflict with Chain's reselling/aggregator use case, per Faro's audit; see router.js's AFFINITY comment. DeepSeek was excluded earlier for a related reason - one-time prepaid credit trial, not a recurring free tier; doesn't fit Chain's free-tier-only goal. Cerebras removed 2026-08-12 for the same reason - its "free tier" was confirmed to be a $5/30-day trial, not permanent; standing policy is no providers requiring payment at any point.)
 - See `budget-policy.md` for the fallback behavior when a provider is out of quota.
 
 ## Not yet started
